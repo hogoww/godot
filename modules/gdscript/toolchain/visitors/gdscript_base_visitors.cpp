@@ -42,10 +42,6 @@ void NodeWalkerVisitor::visit_annotation(const AST::AnnotationNode *p_annotation
 	}
 }
 
-void NodeWalkerVisitor::visit_assignable(const AST::AssignableNode *p_assignable) {
-	// TODO PMI
-}
-
 void NodeWalkerVisitor::visit_array(const AST::ArrayNode *p_array) {
 	for (uint32_t i = 0; i < p_array->elements.size(); i++) {
 		p_array->elements[i]->accept_visitor(this);
@@ -54,11 +50,26 @@ void NodeWalkerVisitor::visit_array(const AST::ArrayNode *p_array) {
 
 void NodeWalkerVisitor::visit_assert(const AST::AssertNode *p_assert) {
 	p_assert->condition->accept_visitor(this);
+	if (p_assert->message != nullptr) {
+		p_assert->message->accept_visitor(this);
+	}
+}
+
+void NodeWalkerVisitor::visit_assignable(const AST::AssignableNode *p_assignable) {
+	p_assignable->identifier->accept_visitor(this);
+	if (p_assignable->datatype_specifier != nullptr) {
+		p_assignable->datatype_specifier->accept_visitor(this);
+	}
+	if (p_assignable->initializer != nullptr) {
+		p_assignable->initializer->accept_visitor(this);
+	}
 }
 
 void NodeWalkerVisitor::visit_assignment(const AST::AssignmentNode *p_assignment) {
 	p_assignment->assignee->accept_visitor(this);
-	p_assignment->assigned_value->accept_visitor(this);
+	if (p_assignment->assigned_value != nullptr) {
+		p_assignment->assigned_value->accept_visitor(this);
+	}
 }
 
 void NodeWalkerVisitor::visit_await(const AST::AwaitNode *p_await) {
@@ -126,10 +137,7 @@ void NodeWalkerVisitor::visit_class(const AST::ClassNode *p_class) {
 }
 
 void NodeWalkerVisitor::visit_constant(const AST::ConstantNode *p_constant) {
-	p_constant->identifier->accept_visitor(this);
-	if (p_constant->initializer != nullptr) {
-		p_constant->initializer->accept_visitor(this);
-	}
+	visit_assignable(p_constant); // superclass
 }
 
 void NodeWalkerVisitor::visit_dictionary(const AST::DictionaryNode *p_dictionary) {
@@ -151,11 +159,17 @@ void NodeWalkerVisitor::visit_enum(const AST::EnumNode *p_enum) {
 	}
 	for (const AST::EnumNode::Value &item : p_enum->values) {
 		item.identifier->accept_visitor(this);
+		if (item.custom_value != nullptr) {
+			item.custom_value->accept_visitor(this);
+		}
 	}
 }
 
 void NodeWalkerVisitor::visit_for(const AST::ForNode *p_for) {
 	p_for->variable->accept_visitor(this);
+	if (p_for->datatype_specifier) {
+		p_for->datatype_specifier->accept_visitor(this);
+	}
 	p_for->list->accept_visitor(this);
 	p_for->loop->accept_visitor(this);
 }
@@ -170,6 +184,12 @@ void NodeWalkerVisitor::visit_function(const AST::FunctionNode *p_function) {
 	for (uint32_t i = 0; i < p_function->parameters.size(); i++) {
 		p_function->parameters[i]->accept_visitor(this);
 	}
+	if (p_function->rest_parameter) {
+		p_function->rest_parameter->accept_visitor(this);
+	}
+	if (p_function->return_type) {
+		p_function->return_type->accept_visitor(this);
+	}
 	p_function->body->accept_visitor(this);
 }
 
@@ -182,6 +202,7 @@ void NodeWalkerVisitor::visit_if(const AST::IfNode *p_if) {
 }
 
 void NodeWalkerVisitor::visit_lambda(const AST::LambdaNode *p_lambda) {
+	// Missing capture
 	p_lambda->function->accept_visitor(this);
 }
 
@@ -197,16 +218,13 @@ void NodeWalkerVisitor::visit_match_branch(const AST::MatchBranchNode *p_match_b
 		p_match_branch->patterns[i]->accept_visitor(this);
 	}
 	p_match_branch->block->accept_visitor(this);
+	if (p_match_branch->guard_body != nullptr) {
+		p_match_branch->guard_body->accept_visitor(this);
+	}
 }
 
 void NodeWalkerVisitor::visit_parameter(const AST::ParameterNode *p_parameter) {
-	p_parameter->identifier->accept_visitor(this);
-	if (p_parameter->datatype_specifier != nullptr) {
-		p_parameter->datatype_specifier->accept_visitor(this);
-	}
-	if (p_parameter->initializer != nullptr) {
-		p_parameter->initializer->accept_visitor(this);
-	}
+	visit_assignable(p_parameter); // superclass
 }
 
 void NodeWalkerVisitor::visit_pattern(const AST::PatternNode *p_pattern) {
@@ -214,7 +232,7 @@ void NodeWalkerVisitor::visit_pattern(const AST::PatternNode *p_pattern) {
 }
 
 void NodeWalkerVisitor::visit_preload(const AST::PreloadNode *p_preload) {
-	// TODO PMI
+	p_preload->path->accept_visitor(this);
 }
 
 void NodeWalkerVisitor::visit_return(const AST::ReturnNode *p_return) {
@@ -235,7 +253,9 @@ void NodeWalkerVisitor::visit_subscript(const AST::SubscriptNode *p_subscript) {
 	if (p_subscript->is_attribute) {
 		p_subscript->attribute->accept_visitor(this);
 	} else {
-		p_subscript->index->accept_visitor(this);
+		if (p_subscript->index != nullptr) {
+			p_subscript->index->accept_visitor(this);
+		}
 	}
 }
 
@@ -263,6 +283,7 @@ void NodeWalkerVisitor::visit_type(const AST::TypeNode *p_type) {
 	for (uint32_t i = 0; i < p_type->type_chain.size(); i++) {
 		p_type->type_chain[i]->accept_visitor(this);
 	}
+	// Missing containers_types
 }
 
 void NodeWalkerVisitor::visit_type_test(const AST::TypeTestNode *p_type_test) {
@@ -278,14 +299,7 @@ void NodeWalkerVisitor::visit_variable(const AST::VariableNode *p_variable) {
 	for (const AST::AnnotationNode *E : p_variable->annotations) {
 		E->accept_visitor(this);
 	}
-	p_variable->identifier->accept_visitor(this);
-	if (p_variable->datatype_specifier != nullptr) {
-		p_variable->datatype_specifier->accept_visitor(this);
-	}
-	if (p_variable->initializer != nullptr) {
-		p_variable->initializer->accept_visitor(this);
-	}
-
+	visit_assignable(p_variable); // superclass
 	if (p_variable->getter != nullptr) {
 		if (p_variable->property == AST::VariableNode::PROP_INLINE) {
 			p_variable->getter->body->accept_visitor(this);
