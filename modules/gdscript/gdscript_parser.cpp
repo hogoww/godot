@@ -2057,9 +2057,6 @@ AST::SuiteNode *GDScriptParser::parse_suite(const String &p_context, AST::SuiteN
 
 AST::Node *GDScriptParser::parse_statement() {
 	AST::Node *result = nullptr;
-#ifdef DEBUG_ENABLED
-	bool unreachable = current_suite->has_return && !current_suite->has_unreachable_code;
-#endif
 
 	List<AST::AnnotationNode *> annotations;
 	if (current.type != GDScriptTokenizer::Token::ANNOTATION) {
@@ -2250,15 +2247,6 @@ AST::Node *GDScriptParser::parse_statement() {
 		current_function->min_local_doc_line = result->end_line + 1; // Prevent multiple locals from using the same doc comment.
 	}
 #endif // TOOLS_ENABLED
-
-#ifdef DEBUG_ENABLED
-	if (unreachable && result != nullptr) {
-		current_suite->has_unreachable_code = true;
-		if (current_function) {
-			push_warning(result, GDScriptWarning::UNREACHABLE_CODE, current_function->identifier ? current_function->identifier->name : "<anonymous lambda>");
-		}
-	}
-#endif
 
 	if (panic_mode) {
 		synchronize();
@@ -2490,12 +2478,6 @@ AST::MatchNode *GDScriptParser::parse_match() {
 			branch->annotations.push_back(annotation);
 		}
 		match_branch_annotation_stack.clear();
-
-#ifdef DEBUG_ENABLED
-		if (have_wildcard && !branch->patterns.is_empty()) {
-			push_warning(branch->patterns[0], GDScriptWarning::UNREACHABLE_PATTERN);
-		}
-#endif
 
 		have_wildcard = have_wildcard || branch->has_wildcard;
 		all_have_return = all_have_return && branch->block->has_return;
