@@ -23,6 +23,7 @@ compiler_version_cache = None
 
 # Listing all the folders we have converted
 # for SCU in scu_builders.py
+
 _scu_folders = set[str]()
 
 
@@ -31,7 +32,7 @@ def set_scu_folders(scu_folders):
     _scu_folders = scu_folders
 
 
-def add_source_files_orig(self, sources, files, allow_gen=False):
+def add_source_files_orig(self, sources, files=True, allow_gen=False):
     # Convert string to list of absolute paths (including expanding wildcard)
     if isinstance(files, str):
         # Exclude .gen.cpp files from globbing, to avoid including obsolete ones.
