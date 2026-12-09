@@ -1,0 +1,4 @@
+GDTEST_OK
+~~ WARNING at line 5: (UNREACHABLE_CODE) Unreachable code (statement after return) in function "<anonymous lambda>()".
+~~ WARNING at line 11: (UNREACHABLE_CODE) Unreachable code (statement after return) in function "my_lambda()".
+reached

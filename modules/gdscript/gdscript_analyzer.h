@@ -171,6 +171,7 @@ public:
 	Error resolve_interface();
 	Error resolve_body();
 	Error resolve_dependencies();
+	void detect_unreachable_code();
 	Error analyze();
 
 	Variant make_variable_default_value(GDScriptAST::VariableNode *p_variable);

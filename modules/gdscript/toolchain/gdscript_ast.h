@@ -1070,8 +1070,6 @@ struct SuiteNode : public Node {
 	IfNode *parent_if = nullptr;
 
 	bool has_return = false;
-	bool has_continue = false;
-	bool has_unreachable_code = false; // Just so warnings aren't given more than once per block.
 	bool is_in_loop = false; // The block is nested in a loop (directly or indirectly).
 
 	bool has_local(const StringName &p_name) const;

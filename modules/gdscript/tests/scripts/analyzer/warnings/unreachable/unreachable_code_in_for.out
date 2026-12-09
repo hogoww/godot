@@ -1,0 +1,4 @@
+GDTEST_OK
+~~ WARNING at line 2: (UNREACHABLE_CODE) Unreachable code (statement after unsatisfiable condition) in function "test()".
+~~ WARNING at line 5: (UNREACHABLE_CODE) Unreachable code (statement after unsatisfiable condition) in function "test()".
+reached

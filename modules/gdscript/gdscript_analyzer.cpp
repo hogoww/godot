@@ -33,6 +33,7 @@
 #include "gdscript.h"
 #include "gdscript_utility_callable.h"
 #include "gdscript_utility_functions.h"
+#include "toolchain/visitors/gdscript_unreachable_analysis.h"
 
 #include "core/config/engine.h"
 #include "core/config/project_settings.h"
@@ -6718,6 +6719,14 @@ Error GDScriptAnalyzer::resolve_dependencies() {
 	return parser->errors.is_empty() ? OK : ERR_PARSE_ERROR;
 }
 
+void GDScriptAnalyzer::detect_unreachable_code() {
+	UnreachableVisitor visitor;
+	visitor.visit_tree(parser->head);
+	for (const UnreachableVisitor::UnreachableCode &uc : visitor.get_unreachable_list()) {
+		parser->push_warning(uc.start_node->start_line, uc.start_node->start_column, uc.end_node->end_line, uc.end_node->end_column, uc.unreachable_warning, uc.unreachable_kind_string, uc.function_name);
+	}
+}
+
 Error GDScriptAnalyzer::analyze() {
 	parser->errors.clear();
 
@@ -6725,6 +6734,12 @@ Error GDScriptAnalyzer::analyze() {
 
 	resolve_interface();
 	RETURN_IF_ERROR(resolve_body());
+
+#ifdef DEBUG_ENABLED
+	if (!parser->for_completion) {
+		detect_unreachable_code();
+	}
+#endif // DEBUG_ENABLED
 
 	return resolve_dependencies();
 }

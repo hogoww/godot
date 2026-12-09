@@ -69,9 +69,7 @@ void NodeWalkerVisitor::visit_assignable(const AST::AssignableNode *p_assignable
 
 void NodeWalkerVisitor::visit_assignment(const AST::AssignmentNode *p_assignment) {
 	p_assignment->assignee->accept_visitor(this);
-	if (p_assignment->assigned_value != nullptr) {
-		p_assignment->assigned_value->accept_visitor(this);
-	}
+	p_assignment->assigned_value->accept_visitor(this);
 }
 
 void NodeWalkerVisitor::visit_await(const AST::AwaitNode *p_await) {
