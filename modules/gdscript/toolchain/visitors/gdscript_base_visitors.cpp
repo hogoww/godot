@@ -46,29 +46,61 @@ void NodeWalkerVisitor::visit_annotation(const AST::AnnotationNode *p_annotation
 
 void NodeWalkerVisitor::visit_array(const AST::ArrayNode *p_array) {
 	for (uint32_t i = 0; i < p_array->elements.size(); i++) {
-		p_array->elements[i]->accept_visitor(this);
+		walk_array_element(p_array->elements[i]);
 	}
 }
 
+void NodeWalkerVisitor::walk_array_element(const AST::ExpressionNode *p_array_element) {
+	p_array_element->accept_visitor(this);
+}
+
 void NodeWalkerVisitor::visit_assert(const AST::AssertNode *p_assert) {
+	walk_assert_condition(p_assert);
+	walk_assert_message(p_assert);
+}
+
+void NodeWalkerVisitor::walk_assert_condition(const AST::AssertNode *p_assert) {
 	p_assert->condition->accept_visitor(this);
+}
+
+void NodeWalkerVisitor::walk_assert_message(const AST::AssertNode *p_assert) {
 	if (p_assert->message != nullptr) {
 		p_assert->message->accept_visitor(this);
 	}
 }
 
 void NodeWalkerVisitor::visit_assignable(const AST::AssignableNode *p_assignable) {
+	walk_assignable_identifier(p_assignable);
+	walk_assignable_datatype_specifier(p_assignable);
+	walk_assignable_initializer(p_assignable);
+}
+
+void NodeWalkerVisitor::walk_assignable_identifier(const AST::AssignableNode *p_assignable) {
 	p_assignable->identifier->accept_visitor(this);
+}
+
+void NodeWalkerVisitor::walk_assignable_datatype_specifier(const AST::AssignableNode *p_assignable) {
 	if (p_assignable->datatype_specifier != nullptr) {
 		p_assignable->datatype_specifier->accept_visitor(this);
 	}
+}
+
+void NodeWalkerVisitor::walk_assignable_initializer(const AST::AssignableNode *p_assignable) {
 	if (p_assignable->initializer != nullptr) {
 		p_assignable->initializer->accept_visitor(this);
 	}
 }
 
 void NodeWalkerVisitor::visit_assignment(const AST::AssignmentNode *p_assignment) {
+	walk_assignment_assignee(p_assignment);
+	walk_assignment_assigned(p_assignment);
+}
+
+void NodeWalkerVisitor::walk_assignment_assignee(const AST::AssignmentNode *p_assignment) {
 	p_assignment->assignee->accept_visitor(this);
+}
+
+void NodeWalkerVisitor::walk_assignment_assigned(const AST::AssignmentNode *p_assignment) {
 	p_assignment->assigned_value->accept_visitor(this);
 }
 
@@ -77,63 +109,103 @@ void NodeWalkerVisitor::visit_await(const AST::AwaitNode *p_await) {
 }
 
 void NodeWalkerVisitor::visit_binary_op(const AST::BinaryOpNode *p_binary_op) {
+	walk_binary_op_left_operand(p_binary_op);
+	walk_binary_op_right_operand(p_binary_op);
+}
+
+void NodeWalkerVisitor::walk_binary_op_left_operand(const AST::BinaryOpNode *p_binary_op) {
 	p_binary_op->left_operand->accept_visitor(this);
+}
+
+void NodeWalkerVisitor::walk_binary_op_right_operand(const AST::BinaryOpNode *p_binary_op) {
 	p_binary_op->right_operand->accept_visitor(this);
 }
 
 void NodeWalkerVisitor::visit_call(const AST::CallNode *p_call) {
+	walk_call_callee(p_call);
+	walk_call_arguments(p_call);
+}
+
+void NodeWalkerVisitor::walk_call_callee(const AST::CallNode *p_call) {
 	if (p_call->callee != nullptr) {
 		p_call->callee->accept_visitor(this);
 	}
+}
+
+void NodeWalkerVisitor::walk_call_arguments(const AST::CallNode *p_call) {
 	for (uint32_t i = 0; i < p_call->arguments.size(); i++) {
-		p_call->arguments[i]->accept_visitor(this);
+		walk_call_argument(p_call->arguments[i]);
 	}
+}
+
+void NodeWalkerVisitor::walk_call_argument(const AST::ExpressionNode *p_call_argument) {
+	p_call_argument->accept_visitor(this);
 }
 
 void NodeWalkerVisitor::visit_cast(const AST::CastNode *p_cast) {
+	walk_cast_operand(p_cast);
+	walk_cast_cast_type(p_cast);
+}
+
+void NodeWalkerVisitor::walk_cast_operand(const AST::CastNode *p_cast) {
 	p_cast->operand->accept_visitor(this);
+}
+
+void NodeWalkerVisitor::walk_cast_cast_type(const AST::CastNode *p_cast) {
 	p_cast->cast_type->accept_visitor(this);
 }
 
-void NodeWalkerVisitor::visit_members(const AST::ClassNode *p_class) {
-	for (const AST::ClassNode::Member &m : p_class->members) {
-		switch (m.type) {
-			case AST::ClassNode::Member::CLASS:
-				m.m_class->accept_visitor(this);
-				break;
-			case AST::ClassNode::Member::VARIABLE:
-				m.variable->accept_visitor(this);
-				break;
-			case AST::ClassNode::Member::CONSTANT:
-				m.constant->accept_visitor(this);
-				break;
-			case AST::ClassNode::Member::SIGNAL:
-				m.signal->accept_visitor(this);
-				break;
-			case AST::ClassNode::Member::FUNCTION:
-				m.function->accept_visitor(this);
-				break;
-			case AST::ClassNode::Member::ENUM:
-				m.m_enum->accept_visitor(this);
-				break;
-			case AST::ClassNode::Member::ENUM_VALUE:
-				break; // Nothing. Will be visited by enum.
-			case AST::ClassNode::Member::GROUP:
-				break; // Nothing. Groups are only used by inspector.
-			case AST::ClassNode::Member::UNDEFINED:
-				break;
-		}
-	}
+void NodeWalkerVisitor::visit_class(const AST::ClassNode *p_class) {
+	walk_class_annotations(p_class);
+	walk_class_identifier(p_class);
+	walk_class_members(p_class);
 }
 
-void NodeWalkerVisitor::visit_class(const AST::ClassNode *p_class) {
+void NodeWalkerVisitor::walk_class_annotations(const AST::ClassNode *p_class) {
 	for (const AST::AnnotationNode *E : p_class->annotations) {
 		E->accept_visitor(this);
 	}
+}
+
+void NodeWalkerVisitor::walk_class_identifier(const AST::ClassNode *p_class) {
 	if (p_class->identifier != nullptr) {
 		p_class->identifier->accept_visitor(this);
 	}
-	visit_members(p_class);
+}
+
+void NodeWalkerVisitor::walk_class_members(const AST::ClassNode *p_class) {
+	for (const AST::ClassNode::Member &member : p_class->members) {
+		walk_class_member(&member);
+	}
+}
+
+void NodeWalkerVisitor::walk_class_member(const AST::ClassNode::Member *p_class_member) {
+	switch (p_class_member->type) {
+		case AST::ClassNode::Member::CLASS:
+			p_class_member->m_class->accept_visitor(this);
+			break;
+		case AST::ClassNode::Member::VARIABLE:
+			p_class_member->variable->accept_visitor(this);
+			break;
+		case AST::ClassNode::Member::CONSTANT:
+			p_class_member->constant->accept_visitor(this);
+			break;
+		case AST::ClassNode::Member::SIGNAL:
+			p_class_member->signal->accept_visitor(this);
+			break;
+		case AST::ClassNode::Member::FUNCTION:
+			p_class_member->function->accept_visitor(this);
+			break;
+		case AST::ClassNode::Member::ENUM:
+			p_class_member->m_enum->accept_visitor(this);
+			break;
+		case AST::ClassNode::Member::ENUM_VALUE:
+			break; // Nothing. Will be visited by enum.
+		case AST::ClassNode::Member::GROUP:
+			break; // Nothing. Groups are only used by inspector.
+		case AST::ClassNode::Member::UNDEFINED:
+			break;
+	}
 }
 
 void NodeWalkerVisitor::visit_constant(const AST::ConstantNode *p_constant) {
@@ -142,35 +214,81 @@ void NodeWalkerVisitor::visit_constant(const AST::ConstantNode *p_constant) {
 
 void NodeWalkerVisitor::visit_dictionary(const AST::DictionaryNode *p_dictionary) {
 	for (const AST::DictionaryNode::Pair &element : p_dictionary->elements) {
-		element.key->accept_visitor(this);
-		element.value->accept_visitor(this);
+		walk_dictionary_element(&element);
 	}
+}
+
+void NodeWalkerVisitor::walk_dictionary_element(const AST::DictionaryNode::Pair *p_dictionary_element) {
+	walk_dictionary_element_key(p_dictionary_element);
+	walk_dictionary_element_value(p_dictionary_element);
+}
+
+void NodeWalkerVisitor::walk_dictionary_element_key(const AST::DictionaryNode::Pair *p_dictionary_element) {
+	p_dictionary_element->key->accept_visitor(this);
+}
+
+void NodeWalkerVisitor::walk_dictionary_element_value(const AST::DictionaryNode::Pair *p_dictionary_element) {
+	p_dictionary_element->value->accept_visitor(this);
 }
 
 void NodeWalkerVisitor::visit_expression(const AST::ExpressionNode *p_expression) {
-	if (p_expression != nullptr) {
-		p_expression->accept_visitor(this);
-	}
+	p_expression->accept_visitor(this);
 }
 
 void NodeWalkerVisitor::visit_enum(const AST::EnumNode *p_enum) {
+	walk_enum_identifier(p_enum);
+	walk_enum_values(p_enum);
+}
+
+void NodeWalkerVisitor::walk_enum_identifier(const AST::EnumNode *p_enum) {
 	if (p_enum->identifier != nullptr) {
 		p_enum->identifier->accept_visitor(this);
 	}
+}
+
+void NodeWalkerVisitor::walk_enum_values(const AST::EnumNode *p_enum) {
 	for (const AST::EnumNode::Value &item : p_enum->values) {
-		item.identifier->accept_visitor(this);
-		if (item.custom_value != nullptr) {
-			item.custom_value->accept_visitor(this);
-		}
+		walk_enum_value(&item);
+	}
+}
+
+void NodeWalkerVisitor::walk_enum_value(const AST::EnumNode::Value *p_enum_value) {
+	walk_enum_value_identifier(p_enum_value);
+	walk_enum_value_custom_value(p_enum_value);
+}
+
+void NodeWalkerVisitor::walk_enum_value_identifier(const AST::EnumNode::Value *p_enum_value) {
+	p_enum_value->identifier->accept_visitor(this);
+}
+
+void NodeWalkerVisitor::walk_enum_value_custom_value(const AST::EnumNode::Value *p_enum_value) {
+	if (p_enum_value->custom_value != nullptr) {
+		p_enum_value->custom_value->accept_visitor(this);
 	}
 }
 
 void NodeWalkerVisitor::visit_for(const AST::ForNode *p_for) {
+	walk_for_variable(p_for);
+	walk_for_datatype_specifier(p_for);
+	walk_for_list(p_for);
+	walk_for_loop(p_for);
+}
+
+void NodeWalkerVisitor::walk_for_variable(const AST::ForNode *p_for) {
 	p_for->variable->accept_visitor(this);
+}
+
+void NodeWalkerVisitor::walk_for_datatype_specifier(const AST::ForNode *p_for) {
 	if (p_for->datatype_specifier) {
 		p_for->datatype_specifier->accept_visitor(this);
 	}
+}
+
+void NodeWalkerVisitor::walk_for_list(const AST::ForNode *p_for) {
 	p_for->list->accept_visitor(this);
+}
+
+void NodeWalkerVisitor::walk_for_loop(const AST::ForNode *p_for) {
 	p_for->loop->accept_visitor(this);
 }
 

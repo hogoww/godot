@@ -119,7 +119,38 @@ public:
 	virtual void visit_variable(const GDScriptAST::VariableNode *p_variable) override;
 	virtual void visit_while(const GDScriptAST::WhileNode *p_while) override;
 
-	// Although not strickly a node, it's interesting to have an entry point on statements & members.
+	// It's interesting to have some more entry points
 	virtual void visit_statement(const GDScriptAST::Node *p_statement);
-	virtual void visit_members(const GDScriptAST::ClassNode *p_class);
+	virtual void walk_array_element(const GDScriptAST::ExpressionNode *p_array_element);
+	virtual void walk_assert_condition(const GDScriptAST::AssertNode *p_assert);
+	virtual void walk_assert_message(const GDScriptAST::AssertNode *p_assert);
+	virtual void walk_assignable_identifier(const GDScriptAST::AssignableNode *p_assignable);
+	virtual void walk_assignable_datatype_specifier(const GDScriptAST::AssignableNode *p_assignable);
+	virtual void walk_assignable_initializer(const GDScriptAST::AssignableNode *p_assignable);
+	virtual void walk_assignment_assignee(const GDScriptAST::AssignmentNode *p_assignment);
+	virtual void walk_assignment_assigned(const GDScriptAST::AssignmentNode *p_assignment);
+	virtual void walk_binary_op_left_operand(const GDScriptAST::BinaryOpNode *p_binary_op);
+	virtual void walk_binary_op_right_operand(const GDScriptAST::BinaryOpNode *p_binary_op);
+	virtual void walk_call_callee(const GDScriptAST::CallNode *p_call);
+	virtual void walk_call_arguments(const GDScriptAST::CallNode *p_call);
+	virtual void walk_call_argument(const GDScriptAST::ExpressionNode *p_call_argument);
+	virtual void walk_cast_operand(const GDScriptAST::CastNode *p_cast);
+	virtual void walk_cast_cast_type(const GDScriptAST::CastNode *p_cast);
+	virtual void walk_class_annotations(const GDScriptAST::ClassNode *p_class);
+	virtual void walk_class_identifier(const GDScriptAST::ClassNode *p_class);
+	virtual void walk_class_members(const GDScriptAST::ClassNode *p_class);
+	virtual void walk_class_member(const GDScriptAST::ClassNode::Member *p_class_member);
+	virtual void walk_dictionary_element(const GDScriptAST::DictionaryNode::Pair *p_dictionary_element);
+	virtual void walk_dictionary_element_key(const GDScriptAST::DictionaryNode::Pair *p_dictionary_element);
+	virtual void walk_dictionary_element_value(const GDScriptAST::DictionaryNode::Pair *p_dictionary_element);
+	virtual void walk_enum_identifier(const GDScriptAST::EnumNode *p_enum);
+	virtual void walk_enum_values(const GDScriptAST::EnumNode *p_enum);
+	virtual void walk_enum_value(const GDScriptAST::EnumNode::Value *p_enum_value);
+	virtual void walk_enum_value_identifier(const GDScriptAST::EnumNode::Value *p_enum_value);
+	virtual void walk_enum_value_custom_value(const GDScriptAST::EnumNode::Value *p_enum_value);
+
+	virtual void walk_for_variable(const GDScriptAST::ForNode *p_for);
+	virtual void walk_for_datatype_specifier(const GDScriptAST::ForNode *p_for);
+	virtual void walk_for_list(const GDScriptAST::ForNode *p_for);
+	virtual void walk_for_loop(const GDScriptAST::ForNode *p_for);
 };
