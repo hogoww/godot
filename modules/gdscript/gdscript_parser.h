@@ -232,9 +232,6 @@ private:
 	void update_extents(GDScriptAST::Node *p_node);
 	void reset_extents(GDScriptAST::Node *p_node, GDScriptTokenizer::Token p_token);
 	void reset_extents(GDScriptAST::Node *p_node, GDScriptAST::Node *p_from);
-	void set_synthetic_extents(GDScriptAST::Node *p_node) {
-		p_node->start_line = p_node->end_line = p_node->start_column = p_node->end_column = -1;
-	}
 
 	template <typename T>
 	T *alloc_node() {
@@ -249,10 +246,11 @@ private:
 		return node;
 	}
 
-	// Allocates a node for patching up the parse tree when an error occurred.
+	// Allocates a node for patching up the parse tree.
 	// Such nodes don't track their extents as they don't relate to actual tokens.
+	// It's mainly used for generated tree nodes, and to recover when an error occurred.
 	template <typename T>
-	T *alloc_recovery_node() {
+	T *alloc_synthetic_node() {
 		T *node = memnew(T);
 		node->next = list;
 		list = node;
@@ -261,7 +259,7 @@ private:
 	}
 
 	GDScriptAST::SuiteNode *alloc_recovery_suite() {
-		GDScriptAST::SuiteNode *suite = alloc_recovery_node<GDScriptAST::SuiteNode>();
+		GDScriptAST::SuiteNode *suite = alloc_synthetic_node<GDScriptAST::SuiteNode>();
 		suite->parent_block = current_suite;
 		suite->parent_function = current_function;
 		suite->is_in_loop = current_suite->is_in_loop;
