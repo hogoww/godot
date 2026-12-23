@@ -32,7 +32,7 @@
 
 namespace AST = GDScriptAST;
 
-void BaseVisitor::visit_tree(const GDScriptAST::Node *p_node) {
+void BaseVisitor::visit_tree(const AST::Node *p_node) {
 	p_node->accept_visitor(this);
 }
 
@@ -148,9 +148,7 @@ void NodeWalkerVisitor::visit_dictionary(const AST::DictionaryNode *p_dictionary
 }
 
 void NodeWalkerVisitor::visit_expression(const AST::ExpressionNode *p_expression) {
-	if (p_expression != nullptr) {
-		p_expression->accept_visitor(this);
-	}
+	p_expression->accept_visitor(this);
 }
 
 void NodeWalkerVisitor::visit_enum(const AST::EnumNode *p_enum) {
@@ -202,7 +200,6 @@ void NodeWalkerVisitor::visit_if(const AST::IfNode *p_if) {
 }
 
 void NodeWalkerVisitor::visit_lambda(const AST::LambdaNode *p_lambda) {
-	// Missing capture
 	p_lambda->function->accept_visitor(this);
 }
 
@@ -228,7 +225,36 @@ void NodeWalkerVisitor::visit_parameter(const AST::ParameterNode *p_parameter) {
 }
 
 void NodeWalkerVisitor::visit_pattern(const AST::PatternNode *p_pattern) {
-	// TODO PMI
+	switch (p_pattern->pattern_type) {
+		case AST::PatternNode::PT_LITERAL:
+			p_pattern->literal->accept_visitor(this);
+			break;
+		case AST::PatternNode::PT_BIND:
+			p_pattern->bind->accept_visitor(this);
+			break;
+		case AST::PatternNode::PT_EXPRESSION:
+			p_pattern->expression->accept_visitor(this);
+			break;
+		case AST::PatternNode::PT_ARRAY:
+			for (uint32_t i = 0; i < p_pattern->array.size(); i++) {
+				p_pattern->array[i]->accept_visitor(this);
+			}
+			break;
+		case AST::PatternNode::PT_DICTIONARY:
+			for (uint32_t i = 0; i < p_pattern->dictionary.size(); i++) {
+				AST::PatternNode::Pair element = p_pattern->dictionary[i];
+				if (element.key != nullptr) {
+					element.key->accept_visitor(this);
+					if (element.value_pattern != nullptr) {
+						element.value_pattern->accept_visitor(this);
+					}
+				}
+			}
+			break;
+		case AST::PatternNode::PT_WILDCARD:
+		case AST::PatternNode::PT_REST:
+			break;
+	}
 }
 
 void NodeWalkerVisitor::visit_preload(const AST::PreloadNode *p_preload) {
@@ -283,7 +309,9 @@ void NodeWalkerVisitor::visit_type(const AST::TypeNode *p_type) {
 	for (uint32_t i = 0; i < p_type->type_chain.size(); i++) {
 		p_type->type_chain[i]->accept_visitor(this);
 	}
-	// Missing containers_types
+	for (uint32_t i = 0; i < p_type->container_types.size(); i++) {
+		p_type->container_types[i]->accept_visitor(this);
+	}
 }
 
 void NodeWalkerVisitor::visit_type_test(const AST::TypeTestNode *p_type_test) {
@@ -296,23 +324,20 @@ void NodeWalkerVisitor::visit_unary_op(const AST::UnaryOpNode *p_unary_op) {
 }
 
 void NodeWalkerVisitor::visit_variable(const AST::VariableNode *p_variable) {
+	visit_assignable(p_variable); // superclass
 	for (const AST::AnnotationNode *E : p_variable->annotations) {
 		E->accept_visitor(this);
 	}
-	visit_assignable(p_variable); // superclass
 	if (p_variable->getter != nullptr) {
 		if (p_variable->property == AST::VariableNode::PROP_INLINE) {
-			p_variable->getter->body->accept_visitor(this);
+			p_variable->getter->accept_visitor(this);
 		} else {
 			p_variable->getter_pointer->accept_visitor(this);
 		}
 	}
 	if (p_variable->setter != nullptr) {
 		if (p_variable->property == AST::VariableNode::PROP_INLINE) {
-			if (p_variable->setter_parameter != nullptr) {
-				p_variable->setter_parameter->accept_visitor(this);
-			}
-			p_variable->setter->body->accept_visitor(this);
+			p_variable->setter->accept_visitor(this);
 		} else {
 			p_variable->setter_pointer->accept_visitor(this);
 		}
