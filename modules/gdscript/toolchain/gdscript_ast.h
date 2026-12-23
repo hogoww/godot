@@ -306,7 +306,17 @@ struct Node {
 	virtual void accept_visitor(BaseVisitor *p_visitor) const;
 
 	virtual bool is_expression() const { return false; }
-	virtual ~Node() {}
+
+	Node() {}
+	virtual ~Node() {
+		// The tree might be deleted in many places, with an incomplete tree.
+		// Therefore every node, must be null checked
+	}
+
+private:
+	// Prevent the compiler to generate those methods, and the linker warns in case of a copy attempt
+	Node &operator=(const Node &);
+	Node(const Node &);
 };
 
 struct ExpressionNode : public Node {
@@ -320,10 +330,13 @@ struct ExpressionNode : public Node {
 	virtual void accept_visitor(BaseVisitor *p_visitor) const;
 
 	virtual bool is_expression() const override { return true; }
-	virtual ~ExpressionNode() {}
+	virtual ~ExpressionNode() {
+		//printf("deleting expression %p\n", this);
+	}
 
 protected:
-	ExpressionNode() {}
+	ExpressionNode() {
+	}
 };
 
 typedef bool (GDScriptParser::*AnnotationAction)(GDScriptAST::AnnotationNode *p_annotation, GDScriptAST::Node *p_target, GDScriptAST::ClassNode *p_class);
@@ -345,6 +358,11 @@ struct AnnotationNode : public Node {
 	AnnotationNode() {
 		type = ANNOTATION;
 	}
+	~AnnotationNode() {
+		for (uint32_t i = 0; i < arguments.size(); i++) {
+			memdelete(arguments[i]);
+		}
+	}
 };
 
 struct ArrayNode : public ExpressionNode {
@@ -354,6 +372,11 @@ struct ArrayNode : public ExpressionNode {
 
 	ArrayNode() {
 		type = ARRAY;
+	}
+	~ArrayNode() {
+		for (uint32_t i = 0; i < elements.size(); i++) {
+			memdelete(elements[i]);
+		}
 	}
 };
 
@@ -365,6 +388,14 @@ struct AssertNode : public Node {
 
 	AssertNode() {
 		type = ASSERT;
+	}
+	~AssertNode() {
+		if (condition != nullptr) {
+			memdelete(condition);
+		}
+		if (message != nullptr) {
+			memdelete(message);
+		}
 	}
 };
 
@@ -380,7 +411,17 @@ struct AssignableNode : public Node {
 
 	virtual void accept_visitor(BaseVisitor *p_visitor) const;
 
-	virtual ~AssignableNode() {}
+	virtual ~AssignableNode() {
+		if (identifier != nullptr) {
+			memdelete(identifier);
+		}
+		if (initializer != nullptr) {
+			memdelete(initializer);
+		}
+		if (datatype_specifier != nullptr) {
+			memdelete(datatype_specifier);
+		}
+	}
 
 protected:
 	AssignableNode() {}
@@ -414,6 +455,14 @@ struct AssignmentNode : public ExpressionNode {
 	AssignmentNode() {
 		type = ASSIGNMENT;
 	}
+	~AssignmentNode() {
+		if (assignee != nullptr) {
+			memdelete(assignee);
+		}
+		if (assigned_value != nullptr) {
+			memdelete(assigned_value);
+		}
+	}
 };
 
 struct AwaitNode : public ExpressionNode {
@@ -423,6 +472,11 @@ struct AwaitNode : public ExpressionNode {
 
 	AwaitNode() {
 		type = AWAIT;
+	}
+	~AwaitNode() {
+		if (to_await != nullptr) {
+			memdelete(to_await);
+		}
 	}
 };
 
@@ -460,6 +514,14 @@ struct BinaryOpNode : public ExpressionNode {
 	BinaryOpNode() {
 		type = BINARY_OPERATOR;
 	}
+	~BinaryOpNode() {
+		if (left_operand != nullptr) {
+			memdelete(left_operand);
+		}
+		if (right_operand != nullptr) {
+			memdelete(right_operand);
+		}
+	}
 };
 
 struct BreakNode : public Node {
@@ -490,6 +552,14 @@ struct CallNode : public ExpressionNode {
 	CallNode() {
 		type = CALL;
 	}
+	~CallNode() {
+		if (callee != nullptr) {
+			memdelete(callee);
+		}
+		for (uint32_t i = 0; i < arguments.size(); i++) {
+			memdelete(arguments[i]);
+		}
+	}
 
 	Type get_callee_type() const {
 		if (callee == nullptr) {
@@ -508,6 +578,14 @@ struct CastNode : public ExpressionNode {
 
 	CastNode() {
 		type = CAST;
+	}
+	~CastNode() {
+		if (operand != nullptr) {
+			memdelete(operand);
+		}
+		if (cast_type != nullptr) {
+			memdelete(cast_type);
+		}
 	}
 };
 
@@ -540,6 +618,18 @@ struct EnumNode : public Node {
 
 	EnumNode() {
 		type = ENUM;
+	}
+	~EnumNode() {
+		if (identifier != nullptr) {
+			memdelete(identifier);
+		}
+		for (uint32_t i = 0; i < values.size(); i++) {
+			Value val = values[i];
+			memdelete(val.identifier);
+			if (val.custom_value) {
+				memdelete(val.custom_value);
+			}
+		}
 	}
 };
 
@@ -581,6 +671,14 @@ struct DictionaryNode : public ExpressionNode {
 	DictionaryNode() {
 		type = DICTIONARY;
 	}
+	~DictionaryNode() {
+		// TODO nullcheck ?
+		for (uint32_t i = 0; i < elements.size(); i++) {
+			Pair element = elements[i];
+			memdelete(element.key);
+			memdelete(element.value);
+		}
+	}
 };
 
 struct ForNode : public Node {
@@ -594,6 +692,20 @@ struct ForNode : public Node {
 
 	ForNode() {
 		type = FOR;
+	}
+	~ForNode() {
+		if (variable != nullptr) {
+			memdelete(variable);
+		}
+		if (datatype_specifier != nullptr) {
+			memdelete(datatype_specifier);
+		}
+		if (list != nullptr) {
+			memdelete(list);
+		}
+		if (loop != nullptr) {
+			memdelete(loop);
+		}
 	}
 };
 
@@ -632,6 +744,26 @@ struct FunctionNode : public Node {
 
 	FunctionNode() {
 		type = FUNCTION;
+	}
+	~FunctionNode() {
+		for (AnnotationNode *E : annotations) {
+			memdelete(E);
+		}
+		if (identifier != nullptr) {
+			memdelete(identifier);
+		}
+		for (uint32_t i = 0; i < parameters.size(); i++) {
+			memdelete(parameters[i]);
+		}
+		if (rest_parameter != nullptr) {
+			memdelete(rest_parameter);
+		}
+		if (return_type != nullptr) {
+			memdelete(return_type);
+		}
+		if (body != nullptr) {
+			memdelete(body);
+		}
 	}
 };
 
@@ -686,6 +818,8 @@ struct IdentifierNode : public ExpressionNode {
 	IdentifierNode() {
 		type = IDENTIFIER;
 	}
+	~IdentifierNode() {
+	}
 };
 
 struct IfNode : public Node {
@@ -697,6 +831,17 @@ struct IfNode : public Node {
 
 	IfNode() {
 		type = IF;
+	}
+	~IfNode() {
+		if (condition != nullptr) {
+			memdelete(condition);
+		}
+		if (true_block != nullptr) {
+			memdelete(true_block);
+		}
+		if (false_block != nullptr) {
+			memdelete(false_block);
+		}
 	}
 };
 
@@ -716,6 +861,11 @@ struct LambdaNode : public ExpressionNode {
 
 	LambdaNode() {
 		type = LAMBDA;
+	}
+	~LambdaNode() {
+		if (function != nullptr) {
+			memdelete(function);
+		}
 	}
 };
 
@@ -738,6 +888,14 @@ struct MatchNode : public Node {
 	MatchNode() {
 		type = MATCH;
 	}
+	~MatchNode() {
+		if (test != nullptr) {
+			memdelete(test);
+		}
+		for (MatchBranchNode *branch : branches) {
+			memdelete(branch);
+		}
+	}
 };
 
 struct MatchBranchNode : public Node {
@@ -750,6 +908,17 @@ struct MatchBranchNode : public Node {
 
 	MatchBranchNode() {
 		type = MATCH_BRANCH;
+	}
+	~MatchBranchNode() {
+		for (uint32_t i = 0; i < patterns.size(); i++) {
+			memdelete(patterns[i]);
+		}
+		if (block != nullptr) {
+			memdelete(block);
+		}
+		if (guard_body != nullptr) {
+			memdelete(guard_body);
+		}
 	}
 };
 
@@ -805,6 +974,44 @@ struct PatternNode : public Node {
 	PatternNode() {
 		type = PATTERN;
 	}
+	~PatternNode() {
+		switch (pattern_type) {
+			case PatternNode::PT_LITERAL:
+				if (literal != nullptr) {
+					memdelete(literal);
+				}
+				break;
+			case PatternNode::PT_BIND:
+				if (bind != nullptr) {
+					memdelete(bind);
+				}
+				break;
+			case PatternNode::PT_EXPRESSION:
+				if (expression != nullptr) {
+					memdelete(expression);
+				}
+				break;
+			case PatternNode::PT_ARRAY:
+				for (uint32_t i = 0; i < array.size(); i++) {
+					memdelete(array[i]);
+				}
+				break;
+			case PatternNode::PT_DICTIONARY:
+				for (uint32_t i = 0; i < dictionary.size(); i++) {
+					Pair element = dictionary[i];
+					if (element.key != nullptr) {
+						memdelete(element.key);
+						if (element.value_pattern != nullptr) {
+							memdelete(element.value_pattern);
+						}
+					}
+				}
+				break;
+			case PatternNode::PT_WILDCARD:
+			case PatternNode::PT_REST:
+				break;
+		}
+	}
 };
 struct PreloadNode : public ExpressionNode {
 	ExpressionNode *path = nullptr;
@@ -815,6 +1022,11 @@ struct PreloadNode : public ExpressionNode {
 
 	PreloadNode() {
 		type = PRELOAD;
+	}
+	~PreloadNode() {
+		if (path != nullptr) {
+			memdelete(path);
+		}
 	}
 };
 
@@ -829,6 +1041,11 @@ struct ReturnNode : public Node {
 
 	ReturnNode() {
 		type = RETURN;
+	}
+	~ReturnNode() {
+		if (return_value != nullptr) {
+			memdelete(return_value);
+		}
 	}
 };
 
@@ -860,6 +1077,14 @@ struct SignalNode : public Node {
 	SignalNode() {
 		type = SIGNAL;
 	}
+	~SignalNode() {
+		if (identifier != nullptr) {
+			memdelete(identifier);
+		}
+		for (ParameterNode *param : parameters) {
+			memdelete(param);
+		}
+	}
 };
 
 struct SubscriptNode : public ExpressionNode {
@@ -876,6 +1101,18 @@ struct SubscriptNode : public ExpressionNode {
 	SubscriptNode() {
 		type = SUBSCRIPT;
 	}
+	~SubscriptNode() {
+		if (base != nullptr) {
+			memdelete(base);
+		}
+		if (attribute != nullptr) {
+			memdelete(attribute);
+		} else {
+			if (index != nullptr) {
+				memdelete(index);
+			}
+		}
+	}
 };
 
 struct TernaryOpNode : public ExpressionNode {
@@ -888,6 +1125,17 @@ struct TernaryOpNode : public ExpressionNode {
 
 	TernaryOpNode() {
 		type = TERNARY_OPERATOR;
+	}
+	~TernaryOpNode() {
+		if (condition != nullptr) {
+			memdelete(condition);
+		}
+		if (true_expr != nullptr) {
+			memdelete(true_expr);
+		}
+		if (false_expr != nullptr) {
+			memdelete(false_expr);
+		}
 	}
 };
 
@@ -906,6 +1154,14 @@ struct TypeNode : public Node {
 	TypeNode() {
 		type = TYPE;
 	}
+	~TypeNode() {
+		for (IdentifierNode *type_identifier : type_chain) {
+			memdelete(type_identifier);
+		}
+		for (TypeNode *container_type : container_types) {
+			memdelete(container_type);
+		}
+	}
 };
 
 struct TypeTestNode : public ExpressionNode {
@@ -917,6 +1173,14 @@ struct TypeTestNode : public ExpressionNode {
 
 	TypeTestNode() {
 		type = TYPE_TEST;
+	}
+	~TypeTestNode() {
+		if (operand != nullptr) {
+			memdelete(operand);
+		}
+		if (test_type != nullptr) {
+			memdelete(test_type);
+		}
 	}
 };
 
@@ -936,6 +1200,11 @@ struct UnaryOpNode : public ExpressionNode {
 
 	UnaryOpNode() {
 		type = UNARY_OPERATOR;
+	}
+	~UnaryOpNode() {
+		if (operand != nullptr) {
+			memdelete(operand);
+		}
 	}
 };
 
@@ -970,6 +1239,33 @@ struct VariableNode : public AssignableNode {
 	VariableNode() {
 		type = VARIABLE;
 	}
+	~VariableNode() {
+		for (AnnotationNode *E : annotations) {
+			memdelete(E);
+		}
+		if (getter != nullptr) {
+			if (property == VariableNode::PROP_INLINE) {
+				if (getter != nullptr) {
+					memdelete(getter);
+				}
+			} else {
+				if (getter_pointer != nullptr) {
+					memdelete(getter_pointer);
+				}
+			}
+		}
+		if (setter != nullptr) {
+			if (property == VariableNode::PROP_INLINE) {
+				if (setter != nullptr) {
+					memdelete(setter);
+				}
+			} else {
+				if (setter_pointer != nullptr) {
+					memdelete(setter_pointer);
+				}
+			}
+		}
+	}
 };
 
 struct WhileNode : public Node {
@@ -980,6 +1276,14 @@ struct WhileNode : public Node {
 
 	WhileNode() {
 		type = WHILE;
+	}
+	~WhileNode() {
+		if (condition != nullptr) {
+			memdelete(condition);
+		}
+		if (loop != nullptr) {
+			memdelete(loop);
+		}
 	}
 };
 
@@ -1087,6 +1391,11 @@ struct SuiteNode : public Node {
 
 	SuiteNode() {
 		type = SUITE;
+	}
+	~SuiteNode() {
+		for (uint32_t i = 0; i < statements.size(); i++) {
+			memdelete(statements[i]);
+		}
 	}
 };
 
@@ -1345,6 +1654,59 @@ struct ClassNode : public Node {
 
 	ClassNode() {
 		type = CLASS;
+	}
+	~ClassNode() {
+		for (AnnotationNode *E : annotations) {
+			memdelete(E);
+		}
+		if (identifier != nullptr) {
+			memdelete(identifier);
+		}
+		for (IdentifierNode *e : extends) {
+			memdelete(e);
+		}
+		for (Member &m : members) {
+			switch (m.type) {
+				case Member::Type::CLASS:
+					if (m.m_class != nullptr) {
+						memdelete(m.m_class);
+					}
+					break;
+				case Member::Type::VARIABLE:
+					if (m.variable != nullptr) {
+						memdelete(m.variable);
+					}
+					break;
+				case Member::Type::CONSTANT:
+					if (m.constant != nullptr) {
+						memdelete(m.constant);
+					}
+					break;
+				case Member::Type::SIGNAL:
+					if (m.signal != nullptr) {
+						memdelete(m.signal);
+					}
+					break;
+				case Member::Type::FUNCTION:
+					if (m.function != nullptr) {
+						memdelete(m.function);
+					}
+					break;
+				case Member::Type::ENUM:
+					if (m.m_enum != nullptr) {
+						memdelete(m.m_enum);
+					}
+					break;
+				case Member::Type::GROUP:
+					if (m.annotation != nullptr) {
+						memdelete(m.annotation);
+					}
+					break;
+				case Member::Type::ENUM_VALUE:
+				case Member::Type::UNDEFINED:
+					break;
+			}
+		}
 	}
 };
 

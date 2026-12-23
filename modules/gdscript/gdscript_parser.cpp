@@ -32,6 +32,7 @@
 
 #include "gdscript.h"
 #include "gdscript_tokenizer_buffer.h"
+#include "toolchain/visitors/gdscript_base_visitors.h"
 
 #include "core/config/project_settings.h"
 #include "core/io/resource_loader.h"
@@ -224,10 +225,12 @@ GDScriptParser::GDScriptParser() {
 }
 
 GDScriptParser::~GDScriptParser() {
-	while (list != nullptr) {
-		AST::Node *element = list;
-		list = list->next;
-		memdelete(element);
+	if (head != nullptr) {
+		// BasicPrinterVisitor printer;
+		// printer.visit_tree(head);
+		// GDScriptParser::TreePrinter tp;
+		// tp.print_tree(*this);
+		memdelete(head);
 	}
 }
 
