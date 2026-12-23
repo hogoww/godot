@@ -1409,8 +1409,7 @@ void GDScriptParser::parse_property_setter(AST::VariableNode *p_variable) {
 			AST::ParameterNode *parameter = alloc_node<AST::ParameterNode>();
 			if (consume(GDScriptTokenizer::Token::IDENTIFIER, R"(Expected parameter name after "(".)")) {
 				reset_extents(parameter, previous);
-				p_variable->setter_parameter = parse_identifier();
-				parameter->identifier = p_variable->setter_parameter;
+				parameter->identifier = parse_identifier();
 				function->parameters_indices[parameter->identifier->name] = 0;
 				function->parameters.push_back(parameter);
 			}
@@ -1424,7 +1423,7 @@ void GDScriptParser::parse_property_setter(AST::VariableNode *p_variable) {
 
 			AST::FunctionNode *previous_function = current_function;
 			current_function = function;
-			if (p_variable->setter_parameter != nullptr) {
+			if (parameter->identifier != nullptr) {
 				AST::SuiteNode *body = alloc_node<AST::SuiteNode>();
 				body->add_local(parameter, function);
 				function->body = parse_suite("setter declaration", body);
@@ -6107,8 +6106,8 @@ void GDScriptParser::TreePrinter::print_variable(const GDScriptAST::VariableNode
 		if (p_variable->setter != nullptr) {
 			push_text("Set (");
 			if (p_variable->property == GDScriptAST::VariableNode::PROP_INLINE) {
-				if (p_variable->setter_parameter != nullptr) {
-					print_identifier(p_variable->setter_parameter);
+				if (p_variable->setter->parameters.size() > 0 && p_variable->setter->parameters[0]->identifier != nullptr) {
+					print_identifier(p_variable->setter->parameters[0]->identifier);
 				} else {
 					push_text("<missing>");
 				}
@@ -6158,3 +6157,66 @@ void GDScriptParser::TreePrinter::print_tree(const GDScriptParser &p_parser) {
 }
 
 #endif // DEBUG_ENABLED
+
+AST::TypeNode *GDScriptParser::synthetic_type_node_from(const AST::TypeNode *p_from) {
+	if (p_from == nullptr) {
+		return nullptr;
+	}
+
+	AST::TypeNode *duplicated_type = alloc_synthetic_node<AST::TypeNode>();
+	for (AST::IdentifierNode *initial_id : p_from->type_chain) {
+		AST::IdentifierNode *copy_id = synthetic_identifier_node_from(initial_id);
+		duplicated_type->type_chain.push_back(copy_id);
+	}
+	for (AST::TypeNode *initial_type : p_from->container_types) {
+		AST::TypeNode *copy_type = synthetic_type_node_from(initial_type);
+		duplicated_type->container_types.push_back(copy_type);
+	}
+	return duplicated_type;
+}
+
+AST::IdentifierNode *GDScriptParser::synthetic_identifier_node_from(const AST::IdentifierNode *p_from) {
+	AST::IdentifierNode *duplicated_id = alloc_synthetic_node<AST::IdentifierNode>();
+	// ExpressionNode members
+	duplicated_id->reduced = p_from->reduced;
+	duplicated_id->is_constant = p_from->is_constant;
+	duplicated_id->reduced_value = p_from->reduced_value;
+	// IdentifierNodes Members
+	duplicated_id->name = p_from->name;
+	duplicated_id->suite = p_from->suite;
+	duplicated_id->function_source_is_static = p_from->function_source_is_static;
+	duplicated_id->source_function = p_from->source_function;
+	duplicated_id->usages = p_from->usages; // Useful for binds/iterator variable.
+	duplicated_id->source = p_from->source;
+
+	switch (duplicated_id->source) {
+		case AST::IdentifierNode::FUNCTION_PARAMETER:
+			duplicated_id->parameter_source = p_from->parameter_source;
+			break;
+		case AST::IdentifierNode::LOCAL_CONSTANT:
+		case AST::IdentifierNode::MEMBER_CONSTANT:
+			duplicated_id->constant_source = p_from->constant_source;
+			break;
+		case AST::IdentifierNode::MEMBER_SIGNAL:
+			duplicated_id->signal_source = p_from->signal_source;
+			break;
+		case AST::IdentifierNode::INHERITED_VARIABLE:
+		case AST::IdentifierNode::MEMBER_VARIABLE:
+		case AST::IdentifierNode::LOCAL_VARIABLE:
+		case AST::IdentifierNode::STATIC_VARIABLE:
+			duplicated_id->variable_source = p_from->variable_source;
+			break;
+		case AST::IdentifierNode::LOCAL_ITERATOR:
+		case AST::IdentifierNode::LOCAL_BIND:
+			duplicated_id->bind_source = p_from->bind_source;
+			break;
+		case AST::IdentifierNode::MEMBER_FUNCTION:
+			duplicated_id->function_source = p_from->function_source;
+			break;
+		case AST::IdentifierNode::UNDEFINED_SOURCE:
+		case AST::IdentifierNode::MEMBER_CLASS:
+		case AST::IdentifierNode::NATIVE_CLASS:
+			break;
+	}
+	return duplicated_id;
+}

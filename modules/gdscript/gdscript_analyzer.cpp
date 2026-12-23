@@ -1442,14 +1442,14 @@ void GDScriptAnalyzer::resolve_class_body(AST::ClassNode *p_class, const AST::No
 		} else if (member.type == AST::ClassNode::Member::VARIABLE && member.variable->property != AST::VariableNode::PROP_NONE) {
 			if (member.variable->property == AST::VariableNode::PROP_INLINE) {
 				if (member.variable->getter != nullptr) {
-					member.variable->getter->return_type = member.variable->datatype_specifier;
+					member.variable->getter->return_type = parser->synthetic_type_node_from(member.variable->datatype_specifier);
 					member.variable->getter->return_type_constraint = member.get_datatype();
 
 					resolve_function_body(member.variable->getter);
 				}
 				if (member.variable->setter != nullptr) {
 					ERR_CONTINUE(member.variable->setter->parameters.is_empty());
-					member.variable->setter->parameters[0]->datatype_specifier = member.variable->datatype_specifier;
+					member.variable->setter->parameters[0]->datatype_specifier = parser->synthetic_type_node_from(member.variable->datatype_specifier);
 					member.variable->setter->parameters[0]->type_constraint = member.get_datatype();
 
 					resolve_function_body(member.variable->setter);
@@ -6668,7 +6668,7 @@ void GDScriptAnalyzer::resolve_pending_lambda_bodies() {
 
 			// Add captures as extra parameters at the beginning.
 			for (uint32_t i = 0; i < lambda->captures.size(); i++) {
-				AST::IdentifierNode *capture = lambda->captures[i];
+				AST::IdentifierNode *capture = parser->synthetic_identifier_node_from(lambda->captures[i]);
 				AST::ParameterNode *capture_param = parser->alloc_synthetic_node<AST::ParameterNode>();
 				capture_param->identifier = capture;
 				capture_param->usages = capture->usages;

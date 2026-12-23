@@ -266,6 +266,13 @@ private:
 		return suite;
 	}
 
+	// TODO These should be moved to use compilation unit, once the parser doesn't take care of allocating nodes anymore.
+
+	// type & next are set by GDScriptParser::alloc_recovery_node<>()
+	// start|end_line, start|end_collumn are to be set by caller if necessary.
+	GDScriptAST::TypeNode *synthetic_type_node_from(const GDScriptAST::TypeNode *p_from);
+	GDScriptAST::IdentifierNode *synthetic_identifier_node_from(const GDScriptAST::IdentifierNode *p_from);
+
 	void clear();
 
 	void push_error(const String &p_message, const GDScriptAST::Node *p_origin = nullptr);

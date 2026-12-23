@@ -951,7 +951,6 @@ struct VariableNode : public AssignableNode {
 		FunctionNode *setter = nullptr;
 		IdentifierNode *setter_pointer;
 	};
-	IdentifierNode *setter_parameter = nullptr;
 	union {
 		FunctionNode *getter = nullptr;
 		IdentifierNode *getter_pointer;
