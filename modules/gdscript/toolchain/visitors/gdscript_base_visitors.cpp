@@ -30,6 +30,8 @@
 
 #include "gdscript_base_visitors.h"
 
+#include <iostream>
+
 namespace AST = GDScriptAST;
 
 void BaseVisitor::visit_tree(const AST::Node *p_node) {
@@ -347,4 +349,454 @@ void NodeWalkerVisitor::visit_variable(const AST::VariableNode *p_variable) {
 void NodeWalkerVisitor::visit_while(const AST::WhileNode *p_while) {
 	p_while->condition->accept_visitor(this);
 	p_while->loop->accept_visitor(this);
+}
+
+// BasicPrinterVisitor
+void BasicPrinterVisitor::basic_print_node(const AST::Node *p_node) {
+	switch (p_node->type) {
+		case AST::Node::NONE:
+			push_text("None");
+			break;
+		case AST::Node::ANNOTATION:
+			push_text("Annotation");
+			break;
+		case AST::Node::ARRAY:
+			push_text("Array");
+			break;
+		case AST::Node::ASSERT:
+			push_text("Assert");
+			break;
+		case AST::Node::ASSIGNMENT:
+			push_text("Assignment");
+			break;
+		case AST::Node::AWAIT:
+			push_text("Await");
+			break;
+		case AST::Node::BINARY_OPERATOR:
+			push_text("BinaryOperator");
+			break;
+		case AST::Node::BREAK:
+			push_text("Break");
+			break;
+		case AST::Node::BREAKPOINT:
+			push_text("Breakpoint");
+			break;
+		case AST::Node::CALL:
+			push_text("Call");
+			break;
+		case AST::Node::CAST:
+			push_text("Cast");
+			break;
+		case AST::Node::CLASS:
+			push_text("Class");
+			break;
+		case AST::Node::CONSTANT:
+			push_text("Constant");
+			break;
+		case AST::Node::CONTINUE:
+			push_text("Continue");
+			break;
+		case AST::Node::DICTIONARY:
+			push_text("Dictionary");
+			break;
+		case AST::Node::ENUM:
+			push_text("Enum");
+			break;
+		case AST::Node::FOR:
+			push_text("For");
+			break;
+		case AST::Node::FUNCTION:
+			push_text("Function");
+			break;
+		case AST::Node::GET_NODE:
+			push_text("GetNode");
+			break;
+		case AST::Node::IDENTIFIER:
+			push_text("Identifier");
+			break;
+		case AST::Node::IF:
+			push_text("If");
+			break;
+		case AST::Node::LAMBDA:
+			push_text("Lambda");
+			break;
+		case AST::Node::LITERAL:
+			push_text("Literal");
+			break;
+		case AST::Node::MATCH:
+			push_text("Match");
+			break;
+		case AST::Node::MATCH_BRANCH:
+			push_text("MatchBranch");
+			break;
+		case AST::Node::PARAMETER:
+			push_text("Parameter");
+			break;
+		case AST::Node::PASS:
+			push_text("Pass");
+			break;
+		case AST::Node::PATTERN:
+			push_text("Pattern");
+			break;
+		case AST::Node::PRELOAD:
+			push_text("Preload");
+			break;
+		case AST::Node::RETURN:
+			push_text("Return");
+			break;
+		case AST::Node::SELF:
+			push_text("Self");
+			break;
+		case AST::Node::SIGNAL:
+			push_text("Signal");
+			break;
+		case AST::Node::SUBSCRIPT:
+			push_text("Subscript");
+			break;
+		case AST::Node::SUITE:
+			push_text("Suite");
+			break;
+		case AST::Node::TERNARY_OPERATOR:
+			push_text("TernaryOperator");
+			break;
+		case AST::Node::TYPE:
+			push_text("Type");
+			break;
+		case AST::Node::TYPE_TEST:
+			push_text("TypeTest");
+			break;
+		case AST::Node::UNARY_OPERATOR:
+			push_text("UnaryOperator");
+			break;
+		case AST::Node::VARIABLE:
+			push_text("Variable");
+			break;
+		case AST::Node::WHILE:
+			push_text("While");
+			break;
+		default:
+			push_text("There be dragons");
+	}
+	std::cout << "(" << p_node << ")";
+	push_line("");
+}
+
+void BasicPrinterVisitor::increase_indent() {
+	indent_level++;
+	indent = "";
+	for (int i = 0; i < indent_level * 4; i++) {
+		if (i % 4 == 0) {
+			indent += "|";
+		} else {
+			indent += " ";
+		}
+	}
+}
+
+void BasicPrinterVisitor::decrease_indent() {
+	indent_level--;
+	indent = "";
+	for (int i = 0; i < indent_level * 4; i++) {
+		if (i % 4 == 0) {
+			indent += "|";
+		} else {
+			indent += " ";
+		}
+	}
+}
+
+void BasicPrinterVisitor::push_line(const String &p_line) {
+	std::cout << const_cast<String &>(p_line).utf8().get_data() << std::endl;
+	pending_indent = true;
+}
+
+void BasicPrinterVisitor::push_text(const String &p_text) {
+	if (pending_indent) {
+		std::cout << const_cast<String &>(indent).utf8().get_data();
+		pending_indent = false;
+	}
+	std::cout << const_cast<String &>(p_text).utf8().get_data();
+}
+
+void BasicPrinterVisitor::visit_annotation(const AST::AnnotationNode *p_annotation) {
+	basic_print_node(p_annotation);
+	increase_indent();
+	NodeWalkerVisitor::visit_annotation(p_annotation);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_array(const AST::ArrayNode *p_array) {
+	basic_print_node(p_array);
+	increase_indent();
+	NodeWalkerVisitor::visit_array(p_array);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_assert(const AST::AssertNode *p_assert) {
+	basic_print_node(p_assert);
+	increase_indent();
+	NodeWalkerVisitor::visit_assert(p_assert);
+	decrease_indent();
+}
+void BasicPrinterVisitor::visit_assignable(const AST::AssignableNode *p_assignable) {
+	NodeWalkerVisitor::visit_assignable(p_assignable);
+}
+
+void BasicPrinterVisitor::visit_assignment(const AST::AssignmentNode *p_assignment) {
+	basic_print_node(p_assignment);
+	increase_indent();
+	NodeWalkerVisitor::visit_assignment(p_assignment);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_await(const AST::AwaitNode *p_await) {
+	basic_print_node(p_await);
+	increase_indent();
+	NodeWalkerVisitor::visit_await(p_await);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_binary_op(const AST::BinaryOpNode *p_binary_op) {
+	basic_print_node(p_binary_op);
+	increase_indent();
+	NodeWalkerVisitor::visit_binary_op(p_binary_op);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_break(const AST::BreakNode *p_break) {
+	basic_print_node(p_break);
+	increase_indent();
+	NodeWalkerVisitor::visit_break(p_break);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_breakpoint(const AST::BreakpointNode *p_breakpoint) {
+	basic_print_node(p_breakpoint);
+	increase_indent();
+	NodeWalkerVisitor::visit_breakpoint(p_breakpoint);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_call(const AST::CallNode *p_call) {
+	basic_print_node(p_call);
+	increase_indent();
+	NodeWalkerVisitor::visit_call(p_call);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_cast(const AST::CastNode *p_cast) {
+	basic_print_node(p_cast);
+	increase_indent();
+	NodeWalkerVisitor::visit_cast(p_cast);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_class(const AST::ClassNode *p_class) {
+	basic_print_node(p_class);
+	increase_indent();
+	NodeWalkerVisitor::visit_class(p_class);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_constant(const AST::ConstantNode *p_constant) {
+	basic_print_node(p_constant);
+	increase_indent();
+	NodeWalkerVisitor::visit_constant(p_constant);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_continue(const AST::ContinueNode *p_continue) {
+	basic_print_node(p_continue);
+	increase_indent();
+	NodeWalkerVisitor::visit_continue(p_continue);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_dictionary(const AST::DictionaryNode *p_dictionary) {
+	basic_print_node(p_dictionary);
+	increase_indent();
+	NodeWalkerVisitor::visit_dictionary(p_dictionary);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_enum(const AST::EnumNode *p_enum) {
+	basic_print_node(p_enum);
+	increase_indent();
+	NodeWalkerVisitor::visit_enum(p_enum);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_for(const AST::ForNode *p_for) {
+	basic_print_node(p_for);
+	increase_indent();
+	NodeWalkerVisitor::visit_for(p_for);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_function(const AST::FunctionNode *p_function) {
+	basic_print_node(p_function);
+	increase_indent();
+	NodeWalkerVisitor::visit_function(p_function);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_get_node(const AST::GetNodeNode *p_get_node) {
+	basic_print_node(p_get_node);
+	increase_indent();
+	NodeWalkerVisitor::visit_get_node(p_get_node);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_if(const AST::IfNode *p_if) {
+	basic_print_node(p_if);
+	increase_indent();
+	NodeWalkerVisitor::visit_if(p_if);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_identifier(const AST::IdentifierNode *p_identifier) {
+	basic_print_node(p_identifier);
+	increase_indent();
+	NodeWalkerVisitor::visit_identifier(p_identifier);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_lambda(const AST::LambdaNode *p_lambda) {
+	basic_print_node(p_lambda);
+	increase_indent();
+	NodeWalkerVisitor::visit_lambda(p_lambda);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_literal(const AST::LiteralNode *p_literal) {
+	basic_print_node(p_literal);
+	increase_indent();
+	NodeWalkerVisitor::visit_literal(p_literal);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_match(const AST::MatchNode *p_match) {
+	basic_print_node(p_match);
+	increase_indent();
+	NodeWalkerVisitor::visit_match(p_match);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_match_branch(const AST::MatchBranchNode *p_match_branch) {
+	basic_print_node(p_match_branch);
+	increase_indent();
+	NodeWalkerVisitor::visit_match_branch(p_match_branch);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_node(const AST::Node *p_node) {
+	basic_print_node(p_node);
+	increase_indent();
+	NodeWalkerVisitor::visit_node(p_node);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_parameter(const AST::ParameterNode *p_parameter) {
+	basic_print_node(p_parameter);
+	increase_indent();
+	NodeWalkerVisitor::visit_parameter(p_parameter);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_pass(const AST::PassNode *p_pass) {
+	basic_print_node(p_pass);
+	increase_indent();
+	NodeWalkerVisitor::visit_pass(p_pass);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_pattern(const AST::PatternNode *p_pattern) {
+	basic_print_node(p_pattern);
+	increase_indent();
+	NodeWalkerVisitor::visit_pattern(p_pattern);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_preload(const AST::PreloadNode *p_preload) {
+	basic_print_node(p_preload);
+	increase_indent();
+	NodeWalkerVisitor::visit_preload(p_preload);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_return(const AST::ReturnNode *p_return) {
+	basic_print_node(p_return);
+	increase_indent();
+	NodeWalkerVisitor::visit_return(p_return);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_self(const AST::SelfNode *p_self) {
+	basic_print_node(p_self);
+	increase_indent();
+	NodeWalkerVisitor::visit_self(p_self);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_signal(const AST::SignalNode *p_signal) {
+	basic_print_node(p_signal);
+	increase_indent();
+	NodeWalkerVisitor::visit_signal(p_signal);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_subscript(const AST::SubscriptNode *p_subscript) {
+	basic_print_node(p_subscript);
+	increase_indent();
+	NodeWalkerVisitor::visit_subscript(p_subscript);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_suite(const AST::SuiteNode *p_suite) {
+	basic_print_node(p_suite);
+	increase_indent();
+	NodeWalkerVisitor::visit_suite(p_suite);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_ternary_op(const AST::TernaryOpNode *p_ternary_op) {
+	basic_print_node(p_ternary_op);
+	increase_indent();
+	NodeWalkerVisitor::visit_ternary_op(p_ternary_op);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_type(const AST::TypeNode *p_type) {
+	basic_print_node(p_type);
+	increase_indent();
+	NodeWalkerVisitor::visit_type(p_type);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_type_test(const AST::TypeTestNode *p_type_test) {
+	basic_print_node(p_type_test);
+	increase_indent();
+	NodeWalkerVisitor::visit_type_test(p_type_test);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_unary_op(const AST::UnaryOpNode *p_unary_op) {
+	basic_print_node(p_unary_op);
+	increase_indent();
+	NodeWalkerVisitor::visit_unary_op(p_unary_op);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_variable(const AST::VariableNode *p_variable) {
+	basic_print_node(p_variable);
+	increase_indent();
+	NodeWalkerVisitor::visit_variable(p_variable);
+	decrease_indent();
+}
+
+void BasicPrinterVisitor::visit_while(const AST::WhileNode *p_while) {
+	basic_print_node(p_while);
+	increase_indent();
+	NodeWalkerVisitor::visit_while(p_while);
+	decrease_indent();
 }
