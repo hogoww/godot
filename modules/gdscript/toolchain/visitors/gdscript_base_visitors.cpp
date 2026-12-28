@@ -30,8 +30,6 @@
 
 #include "gdscript_base_visitors.h"
 
-#include <iostream>
-
 namespace AST = GDScriptAST;
 
 void BaseVisitor::visit_tree(const AST::Node *p_node) {
@@ -41,18 +39,21 @@ void BaseVisitor::visit_tree(const AST::Node *p_node) {
 BaseVisitor::~BaseVisitor() {}
 
 void NodeWalkerVisitor::visit_annotation(const AST::AnnotationNode *p_annotation) {
+	visit_node(p_annotation);
 	for (uint32_t i = 0; i < p_annotation->arguments.size(); ++i) {
 		p_annotation->arguments[i]->accept_visitor(this);
 	}
 }
 
 void NodeWalkerVisitor::visit_array(const AST::ArrayNode *p_array) {
+	visit_expression(p_array);
 	for (uint32_t i = 0; i < p_array->elements.size(); i++) {
 		p_array->elements[i]->accept_visitor(this);
 	}
 }
 
 void NodeWalkerVisitor::visit_assert(const AST::AssertNode *p_assert) {
+	visit_node(p_assert);
 	p_assert->condition->accept_visitor(this);
 	if (p_assert->message != nullptr) {
 		p_assert->message->accept_visitor(this);
@@ -60,6 +61,7 @@ void NodeWalkerVisitor::visit_assert(const AST::AssertNode *p_assert) {
 }
 
 void NodeWalkerVisitor::visit_assignable(const AST::AssignableNode *p_assignable) {
+	visit_node(p_assignable);
 	p_assignable->identifier->accept_visitor(this);
 	if (p_assignable->datatype_specifier != nullptr) {
 		p_assignable->datatype_specifier->accept_visitor(this);
@@ -75,15 +77,26 @@ void NodeWalkerVisitor::visit_assignment(const AST::AssignmentNode *p_assignment
 }
 
 void NodeWalkerVisitor::visit_await(const AST::AwaitNode *p_await) {
+	visit_expression(p_await);
 	p_await->to_await->accept_visitor(this);
 }
 
 void NodeWalkerVisitor::visit_binary_op(const AST::BinaryOpNode *p_binary_op) {
+	visit_expression(p_binary_op);
 	p_binary_op->left_operand->accept_visitor(this);
 	p_binary_op->right_operand->accept_visitor(this);
 }
 
+void NodeWalkerVisitor::visit_break(const AST::BreakNode *p_break) {
+	visit_node(p_break);
+}
+
+void NodeWalkerVisitor::visit_breakpoint(const AST::BreakpointNode *p_breakpoint) {
+	visit_node(p_breakpoint);
+}
+
 void NodeWalkerVisitor::visit_call(const AST::CallNode *p_call) {
+	visit_expression(p_call);
 	if (p_call->callee != nullptr) {
 		p_call->callee->accept_visitor(this);
 	}
@@ -93,6 +106,7 @@ void NodeWalkerVisitor::visit_call(const AST::CallNode *p_call) {
 }
 
 void NodeWalkerVisitor::visit_cast(const AST::CastNode *p_cast) {
+	visit_expression(p_cast);
 	p_cast->operand->accept_visitor(this);
 	p_cast->cast_type->accept_visitor(this);
 }
@@ -129,6 +143,7 @@ void NodeWalkerVisitor::visit_members(const AST::ClassNode *p_class) {
 }
 
 void NodeWalkerVisitor::visit_class(const AST::ClassNode *p_class) {
+	visit_node(p_class);
 	for (const AST::AnnotationNode *E : p_class->annotations) {
 		E->accept_visitor(this);
 	}
@@ -142,7 +157,12 @@ void NodeWalkerVisitor::visit_constant(const AST::ConstantNode *p_constant) {
 	visit_assignable(p_constant); // superclass
 }
 
+void NodeWalkerVisitor::visit_continue(const AST::ContinueNode *p_continue) {
+	visit_node(p_continue);
+}
+
 void NodeWalkerVisitor::visit_dictionary(const AST::DictionaryNode *p_dictionary) {
+	visit_expression(p_dictionary);
 	for (const AST::DictionaryNode::Pair &element : p_dictionary->elements) {
 		element.key->accept_visitor(this);
 		element.value->accept_visitor(this);
@@ -150,10 +170,11 @@ void NodeWalkerVisitor::visit_dictionary(const AST::DictionaryNode *p_dictionary
 }
 
 void NodeWalkerVisitor::visit_expression(const AST::ExpressionNode *p_expression) {
-	p_expression->accept_visitor(this);
+	visit_node(p_expression);
 }
 
 void NodeWalkerVisitor::visit_enum(const AST::EnumNode *p_enum) {
+	visit_node(p_enum);
 	if (p_enum->identifier != nullptr) {
 		p_enum->identifier->accept_visitor(this);
 	}
@@ -166,6 +187,7 @@ void NodeWalkerVisitor::visit_enum(const AST::EnumNode *p_enum) {
 }
 
 void NodeWalkerVisitor::visit_for(const AST::ForNode *p_for) {
+	visit_node(p_for);
 	p_for->variable->accept_visitor(this);
 	if (p_for->datatype_specifier) {
 		p_for->datatype_specifier->accept_visitor(this);
@@ -175,6 +197,7 @@ void NodeWalkerVisitor::visit_for(const AST::ForNode *p_for) {
 }
 
 void NodeWalkerVisitor::visit_function(const AST::FunctionNode *p_function) {
+	visit_node(p_function);
 	for (const AST::AnnotationNode *E : p_function->annotations) {
 		E->accept_visitor(this);
 	}
@@ -193,7 +216,12 @@ void NodeWalkerVisitor::visit_function(const AST::FunctionNode *p_function) {
 	p_function->body->accept_visitor(this);
 }
 
+void NodeWalkerVisitor::visit_get_node(const AST::GetNodeNode *p_get_node) {
+	visit_expression(p_get_node);
+}
+
 void NodeWalkerVisitor::visit_if(const AST::IfNode *p_if) {
+	visit_node(p_if);
 	p_if->condition->accept_visitor(this);
 	p_if->true_block->accept_visitor(this);
 	if (p_if->false_block != nullptr) {
@@ -201,18 +229,29 @@ void NodeWalkerVisitor::visit_if(const AST::IfNode *p_if) {
 	}
 }
 
+void NodeWalkerVisitor::visit_identifier(const AST::IdentifierNode *p_identifier) {
+	visit_expression(p_identifier);
+}
+
 void NodeWalkerVisitor::visit_lambda(const AST::LambdaNode *p_lambda) {
+	visit_expression(p_lambda);
 	p_lambda->function->accept_visitor(this);
 }
 
 void NodeWalkerVisitor::visit_match(const AST::MatchNode *p_match) {
+	visit_node(p_match);
 	p_match->test->accept_visitor(this);
 	for (const AST::MatchBranchNode *branch : p_match->branches) {
 		branch->accept_visitor(this);
 	}
 }
 
+void NodeWalkerVisitor::visit_literal(const AST::LiteralNode *p_literal) {
+	visit_expression(p_literal);
+}
+
 void NodeWalkerVisitor::visit_match_branch(const AST::MatchBranchNode *p_match_branch) {
+	visit_node(p_match_branch);
 	for (uint32_t i = 0; i < p_match_branch->patterns.size(); i++) {
 		p_match_branch->patterns[i]->accept_visitor(this);
 	}
@@ -226,7 +265,12 @@ void NodeWalkerVisitor::visit_parameter(const AST::ParameterNode *p_parameter) {
 	visit_assignable(p_parameter); // superclass
 }
 
+void NodeWalkerVisitor::visit_pass(const AST::PassNode *p_pass) {
+	visit_node(p_pass);
+}
+
 void NodeWalkerVisitor::visit_pattern(const AST::PatternNode *p_pattern) {
+	visit_node(p_pattern);
 	switch (p_pattern->pattern_type) {
 		case AST::PatternNode::PT_LITERAL:
 			p_pattern->literal->accept_visitor(this);
@@ -260,16 +304,23 @@ void NodeWalkerVisitor::visit_pattern(const AST::PatternNode *p_pattern) {
 }
 
 void NodeWalkerVisitor::visit_preload(const AST::PreloadNode *p_preload) {
+	visit_expression(p_preload);
 	p_preload->path->accept_visitor(this);
 }
 
 void NodeWalkerVisitor::visit_return(const AST::ReturnNode *p_return) {
+	visit_node(p_return);
 	if (p_return->return_value != nullptr) {
 		p_return->return_value->accept_visitor(this);
 	}
 }
 
+void NodeWalkerVisitor::visit_self(const AST::SelfNode *p_self) {
+	visit_expression(p_self);
+}
+
 void NodeWalkerVisitor::visit_signal(const AST::SignalNode *p_signal) {
+	visit_node(p_signal);
 	p_signal->identifier->accept_visitor(this);
 	for (const AST::ParameterNode *param : p_signal->parameters) {
 		param->accept_visitor(this);
@@ -277,6 +328,7 @@ void NodeWalkerVisitor::visit_signal(const AST::SignalNode *p_signal) {
 }
 
 void NodeWalkerVisitor::visit_subscript(const AST::SubscriptNode *p_subscript) {
+	visit_expression(p_subscript);
 	p_subscript->base->accept_visitor(this);
 	if (p_subscript->is_attribute) {
 		p_subscript->attribute->accept_visitor(this);
@@ -288,26 +340,25 @@ void NodeWalkerVisitor::visit_subscript(const AST::SubscriptNode *p_subscript) {
 }
 
 void NodeWalkerVisitor::visit_suite(const AST::SuiteNode *p_suite) {
+	visit_node(p_suite);
 	for (const AST::Node *stmt : p_suite->statements) {
 		visit_statement(stmt);
 	}
 }
 
 void NodeWalkerVisitor::visit_statement(const AST::Node *p_node) {
-	if (p_node->is_expression()) {
-		visit_expression(static_cast<const AST::ExpressionNode *>(p_node));
-	} else {
-		p_node->accept_visitor(this);
-	}
+	p_node->accept_visitor(this);
 }
 
 void NodeWalkerVisitor::visit_ternary_op(const AST::TernaryOpNode *p_ternary_op) {
+	visit_expression(p_ternary_op);
 	p_ternary_op->true_expr->accept_visitor(this);
 	p_ternary_op->condition->accept_visitor(this);
 	p_ternary_op->false_expr->accept_visitor(this);
 }
 
 void NodeWalkerVisitor::visit_type(const AST::TypeNode *p_type) {
+	visit_node(p_type);
 	for (uint32_t i = 0; i < p_type->type_chain.size(); i++) {
 		p_type->type_chain[i]->accept_visitor(this);
 	}
@@ -317,11 +368,13 @@ void NodeWalkerVisitor::visit_type(const AST::TypeNode *p_type) {
 }
 
 void NodeWalkerVisitor::visit_type_test(const AST::TypeTestNode *p_type_test) {
+	visit_expression(p_type_test);
 	p_type_test->operand->accept_visitor(this);
 	p_type_test->test_type->accept_visitor(this);
 }
 
 void NodeWalkerVisitor::visit_unary_op(const AST::UnaryOpNode *p_unary_op) {
+	visit_expression(p_unary_op);
 	p_unary_op->operand->accept_visitor(this);
 }
 
@@ -347,12 +400,13 @@ void NodeWalkerVisitor::visit_variable(const AST::VariableNode *p_variable) {
 }
 
 void NodeWalkerVisitor::visit_while(const AST::WhileNode *p_while) {
+	visit_node(p_while);
 	p_while->condition->accept_visitor(this);
 	p_while->loop->accept_visitor(this);
 }
 
-// BasicPrinterVisitor
-void BasicPrinterVisitor::basic_print_node(const AST::Node *p_node) {
+// TreeDumpVisitor
+void TreeDumpVisitor::dump_node(const AST::Node *p_node) {
 	switch (p_node->type) {
 		case AST::Node::NONE:
 			push_text("None");
@@ -477,11 +531,11 @@ void BasicPrinterVisitor::basic_print_node(const AST::Node *p_node) {
 		default:
 			push_text("There be dragons");
 	}
-	std::cout << "(" << p_node << ")";
-	push_line("");
+	push_line(vformat("(0x%x)", reinterpret_cast<uintptr_t>(p_node)));
+	;
 }
 
-void BasicPrinterVisitor::increase_indent() {
+void TreeDumpVisitor::increase_indent() {
 	indent_level++;
 	indent = "";
 	for (int i = 0; i < indent_level * 4; i++) {
@@ -493,7 +547,7 @@ void BasicPrinterVisitor::increase_indent() {
 	}
 }
 
-void BasicPrinterVisitor::decrease_indent() {
+void TreeDumpVisitor::decrease_indent() {
 	indent_level--;
 	indent = "";
 	for (int i = 0; i < indent_level * 4; i++) {
@@ -505,297 +559,273 @@ void BasicPrinterVisitor::decrease_indent() {
 	}
 }
 
-void BasicPrinterVisitor::push_line(const String &p_line) {
-	std::cout << const_cast<String &>(p_line).utf8().get_data() << std::endl;
+void TreeDumpVisitor::push_line(const String &p_line) {
+	if (!p_line.is_empty()) {
+		push_text(p_line);
+	}
 	pending_indent = true;
+	print_line(printed);
+	printed = "";
 }
 
-void BasicPrinterVisitor::push_text(const String &p_text) {
+void TreeDumpVisitor::push_text(const String &p_text) {
 	if (pending_indent) {
-		std::cout << const_cast<String &>(indent).utf8().get_data();
+		printed += indent;
 		pending_indent = false;
 	}
-	std::cout << const_cast<String &>(p_text).utf8().get_data();
+	printed += p_text;
 }
 
-void BasicPrinterVisitor::visit_annotation(const AST::AnnotationNode *p_annotation) {
-	basic_print_node(p_annotation);
+void TreeDumpVisitor::visit_annotation(const AST::AnnotationNode *p_annotation) {
+	dump_node(p_annotation);
 	increase_indent();
 	NodeWalkerVisitor::visit_annotation(p_annotation);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_array(const AST::ArrayNode *p_array) {
-	basic_print_node(p_array);
+void TreeDumpVisitor::visit_array(const AST::ArrayNode *p_array) {
+	dump_node(p_array);
 	increase_indent();
 	NodeWalkerVisitor::visit_array(p_array);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_assert(const AST::AssertNode *p_assert) {
-	basic_print_node(p_assert);
+void TreeDumpVisitor::visit_assert(const AST::AssertNode *p_assert) {
+	dump_node(p_assert);
 	increase_indent();
 	NodeWalkerVisitor::visit_assert(p_assert);
 	decrease_indent();
 }
-void BasicPrinterVisitor::visit_assignable(const AST::AssignableNode *p_assignable) {
+void TreeDumpVisitor::visit_assignable(const AST::AssignableNode *p_assignable) {
 	NodeWalkerVisitor::visit_assignable(p_assignable);
 }
 
-void BasicPrinterVisitor::visit_assignment(const AST::AssignmentNode *p_assignment) {
-	basic_print_node(p_assignment);
+void TreeDumpVisitor::visit_assignment(const AST::AssignmentNode *p_assignment) {
+	dump_node(p_assignment);
 	increase_indent();
 	NodeWalkerVisitor::visit_assignment(p_assignment);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_await(const AST::AwaitNode *p_await) {
-	basic_print_node(p_await);
+void TreeDumpVisitor::visit_await(const AST::AwaitNode *p_await) {
+	dump_node(p_await);
 	increase_indent();
 	NodeWalkerVisitor::visit_await(p_await);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_binary_op(const AST::BinaryOpNode *p_binary_op) {
-	basic_print_node(p_binary_op);
+void TreeDumpVisitor::visit_binary_op(const AST::BinaryOpNode *p_binary_op) {
+	dump_node(p_binary_op);
 	increase_indent();
 	NodeWalkerVisitor::visit_binary_op(p_binary_op);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_break(const AST::BreakNode *p_break) {
-	basic_print_node(p_break);
-	increase_indent();
-	NodeWalkerVisitor::visit_break(p_break);
-	decrease_indent();
+void TreeDumpVisitor::visit_break(const AST::BreakNode *p_break) {
+	dump_node(p_break);
 }
 
-void BasicPrinterVisitor::visit_breakpoint(const AST::BreakpointNode *p_breakpoint) {
-	basic_print_node(p_breakpoint);
-	increase_indent();
-	NodeWalkerVisitor::visit_breakpoint(p_breakpoint);
-	decrease_indent();
+void TreeDumpVisitor::visit_breakpoint(const AST::BreakpointNode *p_breakpoint) {
+	dump_node(p_breakpoint);
 }
 
-void BasicPrinterVisitor::visit_call(const AST::CallNode *p_call) {
-	basic_print_node(p_call);
+void TreeDumpVisitor::visit_call(const AST::CallNode *p_call) {
+	dump_node(p_call);
 	increase_indent();
 	NodeWalkerVisitor::visit_call(p_call);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_cast(const AST::CastNode *p_cast) {
-	basic_print_node(p_cast);
+void TreeDumpVisitor::visit_cast(const AST::CastNode *p_cast) {
+	dump_node(p_cast);
 	increase_indent();
 	NodeWalkerVisitor::visit_cast(p_cast);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_class(const AST::ClassNode *p_class) {
-	basic_print_node(p_class);
+void TreeDumpVisitor::visit_class(const AST::ClassNode *p_class) {
+	dump_node(p_class);
 	increase_indent();
 	NodeWalkerVisitor::visit_class(p_class);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_constant(const AST::ConstantNode *p_constant) {
-	basic_print_node(p_constant);
+void TreeDumpVisitor::visit_constant(const AST::ConstantNode *p_constant) {
+	dump_node(p_constant);
 	increase_indent();
 	NodeWalkerVisitor::visit_constant(p_constant);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_continue(const AST::ContinueNode *p_continue) {
-	basic_print_node(p_continue);
-	increase_indent();
-	NodeWalkerVisitor::visit_continue(p_continue);
-	decrease_indent();
+void TreeDumpVisitor::visit_continue(const AST::ContinueNode *p_continue) {
+	dump_node(p_continue);
 }
 
-void BasicPrinterVisitor::visit_dictionary(const AST::DictionaryNode *p_dictionary) {
-	basic_print_node(p_dictionary);
+void TreeDumpVisitor::visit_dictionary(const AST::DictionaryNode *p_dictionary) {
+	dump_node(p_dictionary);
 	increase_indent();
 	NodeWalkerVisitor::visit_dictionary(p_dictionary);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_enum(const AST::EnumNode *p_enum) {
-	basic_print_node(p_enum);
+void TreeDumpVisitor::visit_enum(const AST::EnumNode *p_enum) {
+	dump_node(p_enum);
 	increase_indent();
 	NodeWalkerVisitor::visit_enum(p_enum);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_for(const AST::ForNode *p_for) {
-	basic_print_node(p_for);
+void TreeDumpVisitor::visit_for(const AST::ForNode *p_for) {
+	dump_node(p_for);
 	increase_indent();
 	NodeWalkerVisitor::visit_for(p_for);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_function(const AST::FunctionNode *p_function) {
-	basic_print_node(p_function);
+void TreeDumpVisitor::visit_function(const AST::FunctionNode *p_function) {
+	dump_node(p_function);
 	increase_indent();
 	NodeWalkerVisitor::visit_function(p_function);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_get_node(const AST::GetNodeNode *p_get_node) {
-	basic_print_node(p_get_node);
+void TreeDumpVisitor::visit_get_node(const AST::GetNodeNode *p_get_node) {
+	dump_node(p_get_node);
 	increase_indent();
 	NodeWalkerVisitor::visit_get_node(p_get_node);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_if(const AST::IfNode *p_if) {
-	basic_print_node(p_if);
+void TreeDumpVisitor::visit_if(const AST::IfNode *p_if) {
+	dump_node(p_if);
 	increase_indent();
 	NodeWalkerVisitor::visit_if(p_if);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_identifier(const AST::IdentifierNode *p_identifier) {
-	basic_print_node(p_identifier);
-	increase_indent();
-	NodeWalkerVisitor::visit_identifier(p_identifier);
-	decrease_indent();
+void TreeDumpVisitor::visit_identifier(const AST::IdentifierNode *p_identifier) {
+	dump_node(p_identifier);
 }
 
-void BasicPrinterVisitor::visit_lambda(const AST::LambdaNode *p_lambda) {
-	basic_print_node(p_lambda);
+void TreeDumpVisitor::visit_lambda(const AST::LambdaNode *p_lambda) {
+	dump_node(p_lambda);
 	increase_indent();
 	NodeWalkerVisitor::visit_lambda(p_lambda);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_literal(const AST::LiteralNode *p_literal) {
-	basic_print_node(p_literal);
-	increase_indent();
-	NodeWalkerVisitor::visit_literal(p_literal);
-	decrease_indent();
+void TreeDumpVisitor::visit_literal(const AST::LiteralNode *p_literal) {
+	dump_node(p_literal);
 }
 
-void BasicPrinterVisitor::visit_match(const AST::MatchNode *p_match) {
-	basic_print_node(p_match);
+void TreeDumpVisitor::visit_match(const AST::MatchNode *p_match) {
+	dump_node(p_match);
 	increase_indent();
 	NodeWalkerVisitor::visit_match(p_match);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_match_branch(const AST::MatchBranchNode *p_match_branch) {
-	basic_print_node(p_match_branch);
+void TreeDumpVisitor::visit_match_branch(const AST::MatchBranchNode *p_match_branch) {
+	dump_node(p_match_branch);
 	increase_indent();
 	NodeWalkerVisitor::visit_match_branch(p_match_branch);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_node(const AST::Node *p_node) {
-	basic_print_node(p_node);
-	increase_indent();
-	NodeWalkerVisitor::visit_node(p_node);
-	decrease_indent();
-}
-
-void BasicPrinterVisitor::visit_parameter(const AST::ParameterNode *p_parameter) {
-	basic_print_node(p_parameter);
+void TreeDumpVisitor::visit_parameter(const AST::ParameterNode *p_parameter) {
+	dump_node(p_parameter);
 	increase_indent();
 	NodeWalkerVisitor::visit_parameter(p_parameter);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_pass(const AST::PassNode *p_pass) {
-	basic_print_node(p_pass);
-	increase_indent();
-	NodeWalkerVisitor::visit_pass(p_pass);
-	decrease_indent();
+void TreeDumpVisitor::visit_pass(const AST::PassNode *p_pass) {
+	dump_node(p_pass);
 }
 
-void BasicPrinterVisitor::visit_pattern(const AST::PatternNode *p_pattern) {
-	basic_print_node(p_pattern);
+void TreeDumpVisitor::visit_pattern(const AST::PatternNode *p_pattern) {
+	dump_node(p_pattern);
 	increase_indent();
 	NodeWalkerVisitor::visit_pattern(p_pattern);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_preload(const AST::PreloadNode *p_preload) {
-	basic_print_node(p_preload);
+void TreeDumpVisitor::visit_preload(const AST::PreloadNode *p_preload) {
+	dump_node(p_preload);
 	increase_indent();
 	NodeWalkerVisitor::visit_preload(p_preload);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_return(const AST::ReturnNode *p_return) {
-	basic_print_node(p_return);
+void TreeDumpVisitor::visit_return(const AST::ReturnNode *p_return) {
+	dump_node(p_return);
 	increase_indent();
 	NodeWalkerVisitor::visit_return(p_return);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_self(const AST::SelfNode *p_self) {
-	basic_print_node(p_self);
-	increase_indent();
-	NodeWalkerVisitor::visit_self(p_self);
-	decrease_indent();
+void TreeDumpVisitor::visit_self(const AST::SelfNode *p_self) {
+	dump_node(p_self);
 }
 
-void BasicPrinterVisitor::visit_signal(const AST::SignalNode *p_signal) {
-	basic_print_node(p_signal);
+void TreeDumpVisitor::visit_signal(const AST::SignalNode *p_signal) {
+	dump_node(p_signal);
 	increase_indent();
 	NodeWalkerVisitor::visit_signal(p_signal);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_subscript(const AST::SubscriptNode *p_subscript) {
-	basic_print_node(p_subscript);
+void TreeDumpVisitor::visit_subscript(const AST::SubscriptNode *p_subscript) {
+	dump_node(p_subscript);
 	increase_indent();
 	NodeWalkerVisitor::visit_subscript(p_subscript);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_suite(const AST::SuiteNode *p_suite) {
-	basic_print_node(p_suite);
+void TreeDumpVisitor::visit_suite(const AST::SuiteNode *p_suite) {
+	dump_node(p_suite);
 	increase_indent();
 	NodeWalkerVisitor::visit_suite(p_suite);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_ternary_op(const AST::TernaryOpNode *p_ternary_op) {
-	basic_print_node(p_ternary_op);
+void TreeDumpVisitor::visit_ternary_op(const AST::TernaryOpNode *p_ternary_op) {
+	dump_node(p_ternary_op);
 	increase_indent();
 	NodeWalkerVisitor::visit_ternary_op(p_ternary_op);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_type(const AST::TypeNode *p_type) {
-	basic_print_node(p_type);
+void TreeDumpVisitor::visit_type(const AST::TypeNode *p_type) {
+	dump_node(p_type);
 	increase_indent();
 	NodeWalkerVisitor::visit_type(p_type);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_type_test(const AST::TypeTestNode *p_type_test) {
-	basic_print_node(p_type_test);
+void TreeDumpVisitor::visit_type_test(const AST::TypeTestNode *p_type_test) {
+	dump_node(p_type_test);
 	increase_indent();
 	NodeWalkerVisitor::visit_type_test(p_type_test);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_unary_op(const AST::UnaryOpNode *p_unary_op) {
-	basic_print_node(p_unary_op);
+void TreeDumpVisitor::visit_unary_op(const AST::UnaryOpNode *p_unary_op) {
+	dump_node(p_unary_op);
 	increase_indent();
 	NodeWalkerVisitor::visit_unary_op(p_unary_op);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_variable(const AST::VariableNode *p_variable) {
-	basic_print_node(p_variable);
+void TreeDumpVisitor::visit_variable(const AST::VariableNode *p_variable) {
+	dump_node(p_variable);
 	increase_indent();
 	NodeWalkerVisitor::visit_variable(p_variable);
 	decrease_indent();
 }
 
-void BasicPrinterVisitor::visit_while(const AST::WhileNode *p_while) {
-	basic_print_node(p_while);
+void TreeDumpVisitor::visit_while(const AST::WhileNode *p_while) {
+	dump_node(p_while);
 	increase_indent();
 	NodeWalkerVisitor::visit_while(p_while);
 	decrease_indent();
