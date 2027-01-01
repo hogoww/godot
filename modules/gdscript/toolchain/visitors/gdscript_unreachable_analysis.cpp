@@ -64,13 +64,13 @@ void UnreachableVisitor::push_current_unreachable() {
 void UnreachableVisitor::visit_function(const AST::FunctionNode *p_function) {
 	StringName previous_function_name = current_function_name;
 	current_function_name = p_function->identifier != nullptr ? p_function->identifier->name : AnonymousName;
-	NodeWalkerVisitor::visit_function(p_function);
+	HierarchicalWalkerConstVisitor::visit_function(p_function);
 	current_function_name = previous_function_name;
 }
 
 void UnreachableVisitor::visit_suite(const AST::SuiteNode *p_suite) {
 	if (breaking_flow == UnreachableKind::NONE) {
-		NodeWalkerVisitor::visit_suite(p_suite);
+		HierarchicalWalkerConstVisitor::visit_suite(p_suite);
 		push_current_unreachable();
 	}
 }
@@ -80,7 +80,7 @@ void UnreachableVisitor::visit_statement(const AST::Node *p_statement) {
 	if (breaking_flow != UnreachableKind::NONE) {
 		node_is_unreachable(p_statement);
 	} else {
-		NodeWalkerVisitor::visit_statement(p_statement);
+		HierarchicalWalkerConstVisitor::visit_statement(p_statement);
 	}
 }
 
@@ -101,7 +101,7 @@ void UnreachableVisitor::visit_match(const AST::MatchNode *p_match) {
 	if (breaking_flow == UnreachableKind::NONE) {
 		bool previous_is_last_pattern = is_last_pattern;
 		is_last_pattern = false;
-		NodeWalkerVisitor::visit_match(p_match);
+		HierarchicalWalkerConstVisitor::visit_match(p_match);
 		is_last_pattern = previous_is_last_pattern;
 		push_current_unreachable();
 	}
@@ -115,7 +115,7 @@ void UnreachableVisitor::visit_match_branch(const AST::MatchBranchNode *p_match_
 	}
 
 	if (p_match_branch->has_wildcard) {
-		NodeWalkerVisitor::visit_match_branch(p_match_branch);
+		HierarchicalWalkerConstVisitor::visit_match_branch(p_match_branch);
 		is_last_pattern = true;
 	}
 }
@@ -123,7 +123,7 @@ void UnreachableVisitor::visit_match_branch(const AST::MatchBranchNode *p_match_
 void UnreachableVisitor::visit_if(const AST::IfNode *p_if) {
 	if (breaking_flow == UnreachableKind::NONE) {
 		if (!p_if->condition->is_constant) {
-			NodeWalkerVisitor::visit_if(p_if);
+			HierarchicalWalkerConstVisitor::visit_if(p_if);
 		} else {
 			if (p_if->condition->reduced_value.booleanize()) {
 				breaking_flow = UnreachableKind::UNSATISFIABLE;
@@ -156,7 +156,7 @@ void UnreachableVisitor::visit_for(const AST::ForNode *p_for) {
 			}
 		}
 		if (breaking_flow == UnreachableKind::NONE) {
-			NodeWalkerVisitor::visit_for(p_for);
+			HierarchicalWalkerConstVisitor::visit_for(p_for);
 		} else {
 			node_is_unreachable(p_for);
 			push_current_unreachable();
@@ -171,7 +171,7 @@ void UnreachableVisitor::visit_while(const AST::WhileNode *p_while) {
 			node_is_unreachable(p_while);
 			push_current_unreachable();
 		} else {
-			NodeWalkerVisitor::visit_while(p_while);
+			HierarchicalWalkerConstVisitor::visit_while(p_while);
 		}
 	}
 }

@@ -42,6 +42,7 @@
 #include "core/variant/variant.h"
 
 class GDScriptParser;
+class BaseConstVisitor;
 class BaseVisitor;
 
 namespace GDScriptAST {
@@ -303,7 +304,8 @@ struct Node {
 	Node *next = nullptr;
 	List<AnnotationNode *> annotations;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	virtual bool is_expression() const { return false; }
 	virtual ~Node() {}
@@ -317,7 +319,8 @@ struct ExpressionNode : public Node {
 
 	DataType type_constraint;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	virtual bool is_expression() const override { return true; }
 	virtual ~ExpressionNode() {}
@@ -340,7 +343,8 @@ struct AnnotationNode : public Node {
 
 	bool applies_to(uint32_t p_target_kinds) const;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	AnnotationNode() {
 		type = ANNOTATION;
@@ -350,7 +354,8 @@ struct AnnotationNode : public Node {
 struct ArrayNode : public ExpressionNode {
 	LocalVector<ExpressionNode *> elements;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	ArrayNode() {
 		type = ARRAY;
@@ -361,7 +366,8 @@ struct AssertNode : public Node {
 	ExpressionNode *condition = nullptr;
 	ExpressionNode *message = nullptr;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	AssertNode() {
 		type = ASSERT;
@@ -378,7 +384,8 @@ struct AssignableNode : public Node {
 
 	DataType type_constraint;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	virtual ~AssignableNode() {}
 
@@ -409,7 +416,8 @@ struct AssignmentNode : public ExpressionNode {
 	ExpressionNode *assigned_value = nullptr;
 	bool use_conversion_assign = false;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	AssignmentNode() {
 		type = ASSIGNMENT;
@@ -419,7 +427,8 @@ struct AssignmentNode : public ExpressionNode {
 struct AwaitNode : public ExpressionNode {
 	ExpressionNode *to_await = nullptr;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	AwaitNode() {
 		type = AWAIT;
@@ -455,7 +464,8 @@ struct BinaryOpNode : public ExpressionNode {
 	ExpressionNode *left_operand = nullptr;
 	ExpressionNode *right_operand = nullptr;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	BinaryOpNode() {
 		type = BINARY_OPERATOR;
@@ -463,7 +473,8 @@ struct BinaryOpNode : public ExpressionNode {
 };
 
 struct BreakNode : public Node {
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	BreakNode() {
 		type = BREAK;
@@ -471,7 +482,8 @@ struct BreakNode : public Node {
 };
 
 struct BreakpointNode : public Node {
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	BreakpointNode() {
 		type = BREAKPOINT;
@@ -485,7 +497,8 @@ struct CallNode : public ExpressionNode {
 	bool is_super = false;
 	bool is_static = false;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	CallNode() {
 		type = CALL;
@@ -504,7 +517,8 @@ struct CastNode : public ExpressionNode {
 	ExpressionNode *operand = nullptr;
 	TypeNode *cast_type = nullptr;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	CastNode() {
 		type = CAST;
@@ -536,7 +550,8 @@ struct EnumNode : public Node {
 	MemberDocData doc_data;
 #endif // TOOLS_ENABLED
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	EnumNode() {
 		type = ENUM;
@@ -548,7 +563,8 @@ struct ConstantNode : public AssignableNode {
 	MemberDocData doc_data;
 #endif // TOOLS_ENABLED
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	ConstantNode() {
 		type = CONSTANT;
@@ -556,7 +572,8 @@ struct ConstantNode : public AssignableNode {
 };
 
 struct ContinueNode : public Node {
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	ContinueNode() {
 		type = CONTINUE;
@@ -576,7 +593,8 @@ struct DictionaryNode : public ExpressionNode {
 	};
 	Style style = PYTHON_DICT;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	DictionaryNode() {
 		type = DICTIONARY;
@@ -590,7 +608,8 @@ struct ForNode : public Node {
 	ExpressionNode *list = nullptr;
 	SuiteNode *loop = nullptr;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	ForNode() {
 		type = FOR;
@@ -628,7 +647,8 @@ struct FunctionNode : public Node {
 
 	_FORCE_INLINE_ bool is_vararg() const { return rest_parameter != nullptr; }
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	FunctionNode() {
 		type = FUNCTION;
@@ -639,7 +659,8 @@ struct GetNodeNode : public ExpressionNode {
 	String full_path;
 	bool use_dollar = true;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	GetNodeNode() {
 		type = GET_NODE;
@@ -681,7 +702,8 @@ struct IdentifierNode : public ExpressionNode {
 	FunctionNode *source_function = nullptr; // TODO: Rename to disambiguate `function_source`.
 
 	int usages = 0; // Useful for binds/iterator variable.
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	IdentifierNode() {
 		type = IDENTIFIER;
@@ -693,7 +715,8 @@ struct IfNode : public Node {
 	SuiteNode *true_block = nullptr;
 	SuiteNode *false_block = nullptr;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	IfNode() {
 		type = IF;
@@ -712,7 +735,8 @@ struct LambdaNode : public ExpressionNode {
 		return function && function->identifier;
 	}
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	LambdaNode() {
 		type = LAMBDA;
@@ -722,7 +746,8 @@ struct LambdaNode : public ExpressionNode {
 struct LiteralNode : public ExpressionNode {
 	Variant value;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	LiteralNode() {
 		type = LITERAL;
@@ -733,7 +758,8 @@ struct MatchNode : public Node {
 	ExpressionNode *test = nullptr;
 	LocalVector<MatchBranchNode *> branches;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	MatchNode() {
 		type = MATCH;
@@ -746,7 +772,8 @@ struct MatchBranchNode : public Node {
 	bool has_wildcard = false;
 	SuiteNode *guard_body = nullptr;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	MatchBranchNode() {
 		type = MATCH_BRANCH;
@@ -754,7 +781,8 @@ struct MatchBranchNode : public Node {
 };
 
 struct ParameterNode : public AssignableNode {
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	ParameterNode() {
 		type = PARAMETER;
@@ -762,7 +790,8 @@ struct ParameterNode : public AssignableNode {
 };
 
 struct PassNode : public Node {
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	PassNode() {
 		type = PASS;
@@ -800,7 +829,8 @@ struct PatternNode : public Node {
 	bool has_bind(const StringName &p_name);
 	IdentifierNode *get_bind(const StringName &p_name);
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	PatternNode() {
 		type = PATTERN;
@@ -811,7 +841,8 @@ struct PreloadNode : public ExpressionNode {
 	String resolved_path;
 	Ref<Resource> resource;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	PreloadNode() {
 		type = PRELOAD;
@@ -825,7 +856,8 @@ struct ReturnNode : public Node {
 	bool void_return = false;
 	bool use_conversion = false;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	ReturnNode() {
 		type = RETURN;
@@ -835,7 +867,8 @@ struct ReturnNode : public Node {
 struct SelfNode : public ExpressionNode {
 	ClassNode *current_class = nullptr;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	SelfNode() {
 		type = SELF;
@@ -855,7 +888,8 @@ struct SignalNode : public Node {
 
 	int usages = 0;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	SignalNode() {
 		type = SIGNAL;
@@ -871,7 +905,8 @@ struct SubscriptNode : public ExpressionNode {
 
 	bool is_attribute = false;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	SubscriptNode() {
 		type = SUBSCRIPT;
@@ -884,7 +919,8 @@ struct TernaryOpNode : public ExpressionNode {
 	ExpressionNode *true_expr = nullptr;
 	ExpressionNode *false_expr = nullptr;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	TernaryOpNode() {
 		type = TERNARY_OPERATOR;
@@ -901,7 +937,8 @@ struct TypeNode : public Node {
 		return p_index < container_types.size() ? container_types[p_index] : nullptr;
 	}
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	TypeNode() {
 		type = TYPE;
@@ -913,7 +950,8 @@ struct TypeTestNode : public ExpressionNode {
 	TypeNode *test_type = nullptr;
 	DataType test_datatype;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	TypeTestNode() {
 		type = TYPE_TEST;
@@ -932,7 +970,8 @@ struct UnaryOpNode : public ExpressionNode {
 	Variant::Operator variant_op = Variant::OP_MAX;
 	ExpressionNode *operand = nullptr;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	UnaryOpNode() {
 		type = UNARY_OPERATOR;
@@ -965,7 +1004,8 @@ struct VariableNode : public AssignableNode {
 	MemberDocData doc_data;
 #endif // TOOLS_ENABLED
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	VariableNode() {
 		type = VARIABLE;
@@ -976,7 +1016,8 @@ struct WhileNode : public Node {
 	ExpressionNode *condition = nullptr;
 	SuiteNode *loop = nullptr;
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	WhileNode() {
 		type = WHILE;
@@ -1083,7 +1124,8 @@ struct SuiteNode : public Node {
 		locals.push_back(p_local);
 	}
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	SuiteNode() {
 		type = SUITE;
@@ -1341,7 +1383,8 @@ struct ClassNode : public Node {
 		members.push_back(Member(p_annotation_node));
 	}
 
-	virtual void accept_visitor(BaseVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseConstVisitor *p_visitor) const;
+	virtual void accept_visitor(BaseVisitor *p_visitor);
 
 	ClassNode() {
 		type = CLASS;

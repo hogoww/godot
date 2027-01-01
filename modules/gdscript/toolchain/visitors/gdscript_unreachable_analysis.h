@@ -36,7 +36,7 @@
 #include "core/string/string_name.h"
 #include "core/templates/vector.h"
 
-class UnreachableVisitor : public NodeWalkerVisitor {
+class UnreachableVisitor : public HierarchicalWalkerConstVisitor {
 public:
 	struct UnreachableCode {
 		StringName function_name;

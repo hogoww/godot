@@ -378,129 +378,260 @@ bool AST::DataType::operator==(const DataType &p_other) const {
 	return false;
 }
 
-void AST::AnnotationNode::accept_visitor(BaseVisitor *p_visitor) const {
+// [Start] accept_visitor const, dispatch to the correct visitor visit_X.
+void AST::AnnotationNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_annotation(this);
 }
-void AST::ArrayNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::ArrayNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_array(this);
 }
-void AST::AssertNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::AssertNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_assert(this);
 }
-void AST::AssignableNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::AssignableNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_assignable(this);
 }
-void AST::AssignmentNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::AssignmentNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_assignment(this);
 }
-void AST::AwaitNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::AwaitNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_await(this);
 }
-void AST::BinaryOpNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::BinaryOpNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_binary_op(this);
 }
-void AST::BreakNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::BreakNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_break(this);
 }
-void AST::BreakpointNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::BreakpointNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_breakpoint(this);
 }
-void AST::CallNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::CallNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_call(this);
 }
-void AST::CastNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::CastNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_cast(this);
 }
-void AST::ConstantNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::ConstantNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_constant(this);
 }
-void AST::ContinueNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::ContinueNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_continue(this);
 }
-void AST::DictionaryNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::DictionaryNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_dictionary(this);
 }
-void AST::EnumNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::EnumNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_enum(this);
 }
-void AST::ExpressionNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::ExpressionNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_expression(this);
 }
-void AST::ForNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::ForNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_for(this);
 }
-void AST::FunctionNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::FunctionNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_function(this);
 }
-void AST::GetNodeNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::GetNodeNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_get_node(this);
 }
-void AST::IdentifierNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::IdentifierNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_identifier(this);
 }
-void AST::IfNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::IfNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_if(this);
 }
-void AST::LambdaNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::LambdaNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_lambda(this);
 }
-void AST::LiteralNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::LiteralNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_literal(this);
 }
-void AST::MatchNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::MatchNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_match(this);
 }
-void AST::MatchBranchNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::MatchBranchNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_match_branch(this);
 }
-void AST::ParameterNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::ParameterNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_parameter(this);
 }
-void AST::Node::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::Node::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_node(this);
 }
-void AST::PassNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::PassNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_pass(this);
 }
-void AST::PatternNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::PatternNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_pattern(this);
 }
-void AST::PreloadNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::PreloadNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_preload(this);
 }
-void AST::ReturnNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::ReturnNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_return(this);
 }
-void AST::SelfNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::SelfNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_self(this);
 }
-void AST::SignalNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::SignalNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_signal(this);
 }
-void AST::SubscriptNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::SubscriptNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_subscript(this);
 }
-void AST::TernaryOpNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::TernaryOpNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_ternary_op(this);
 }
-void AST::TypeNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::TypeNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_type(this);
 }
-void AST::TypeTestNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::TypeTestNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_type_test(this);
 }
-void AST::UnaryOpNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::UnaryOpNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_unary_op(this);
 }
-void AST::VariableNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::VariableNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_variable(this);
 }
-void AST::WhileNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::WhileNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_while(this);
 }
-void AST::ClassNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::ClassNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_class(this);
 }
-void AST::SuiteNode::accept_visitor(BaseVisitor *p_visitor) const {
+void AST::SuiteNode::accept_visitor(BaseConstVisitor *p_visitor) const {
 	p_visitor->visit_suite(this);
 }
+// [end] accept_visitor const
+
+// [Start] accept_visitor non-const
+void AST::AnnotationNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_annotation(this);
+}
+void AST::ArrayNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_array(this);
+}
+void AST::AssertNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_assert(this);
+}
+void AST::AssignableNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_assignable(this);
+}
+void AST::AssignmentNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_assignment(this);
+}
+void AST::AwaitNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_await(this);
+}
+void AST::BinaryOpNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_binary_op(this);
+}
+void AST::BreakNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_break(this);
+}
+void AST::BreakpointNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_breakpoint(this);
+}
+void AST::CallNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_call(this);
+}
+void AST::CastNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_cast(this);
+}
+void AST::ConstantNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_constant(this);
+}
+void AST::ContinueNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_continue(this);
+}
+void AST::DictionaryNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_dictionary(this);
+}
+void AST::EnumNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_enum(this);
+}
+void AST::ExpressionNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_expression(this);
+}
+void AST::ForNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_for(this);
+}
+void AST::FunctionNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_function(this);
+}
+void AST::GetNodeNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_get_node(this);
+}
+void AST::IdentifierNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_identifier(this);
+}
+void AST::IfNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_if(this);
+}
+void AST::LambdaNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_lambda(this);
+}
+void AST::LiteralNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_literal(this);
+}
+void AST::MatchNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_match(this);
+}
+void AST::MatchBranchNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_match_branch(this);
+}
+void AST::ParameterNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_parameter(this);
+}
+void AST::Node::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_node(this);
+}
+void AST::PassNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_pass(this);
+}
+void AST::PatternNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_pattern(this);
+}
+void AST::PreloadNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_preload(this);
+}
+void AST::ReturnNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_return(this);
+}
+void AST::SelfNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_self(this);
+}
+void AST::SignalNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_signal(this);
+}
+void AST::SubscriptNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_subscript(this);
+}
+void AST::TernaryOpNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_ternary_op(this);
+}
+void AST::TypeNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_type(this);
+}
+void AST::TypeTestNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_type_test(this);
+}
+void AST::UnaryOpNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_unary_op(this);
+}
+void AST::VariableNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_variable(this);
+}
+void AST::WhileNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_while(this);
+}
+void AST::ClassNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_class(this);
+}
+void AST::SuiteNode::accept_visitor(BaseVisitor *p_visitor) {
+	p_visitor->visit_suite(this);
+}
+// [end] accept_visitor non-const
