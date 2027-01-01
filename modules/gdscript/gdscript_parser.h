@@ -505,6 +505,11 @@ public:
 	public:
 		void print_tree(const GDScriptParser &p_parser);
 	};
+
+	void print_tree();
+	void dump_tree();
+	void stats_tree();
+	void find_unused();
 #endif // DEBUG_ENABLED
 	static void cleanup();
 };

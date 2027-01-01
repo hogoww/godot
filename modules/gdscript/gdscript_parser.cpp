@@ -32,6 +32,7 @@
 
 #include "gdscript.h"
 #include "gdscript_tokenizer_buffer.h"
+#include "toolchain/visitors/gdscript_debug_visitors.h"
 
 #include "core/config/project_settings.h"
 #include "core/io/resource_loader.h"
@@ -223,7 +224,36 @@ GDScriptParser::GDScriptParser() {
 #endif // TOOLS_ENABLED
 }
 
+#ifdef DEBUG_ENABLED
+
+void GDScriptParser::print_tree() {
+	TreePrinter tp;
+	tp.print_tree(*this);
+}
+
+void GDScriptParser::dump_tree() {
+	TreeDumpVisitor printer;
+	printer.visit_tree(head);
+}
+
+void GDScriptParser::stats_tree() {
+	BasicStatsVisitor stats;
+	stats.visit_tree(head);
+	stats.general_report_stats();
+}
+
+void GDScriptParser::find_unused() {
+	UnusedAllocatedNodeFinder unused_finder;
+	unused_finder.check(head, list);
+	unused_finder.report_unused_nodes();
+}
+
+#endif // DEBUG_ENABLED
+
 GDScriptParser::~GDScriptParser() {
+	if (list != nullptr) {
+		// add debug operations here !
+	}
 	while (list != nullptr) {
 		AST::Node *element = list;
 		list = list->next;
