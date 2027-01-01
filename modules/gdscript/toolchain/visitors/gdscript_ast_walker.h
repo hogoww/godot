@@ -35,6 +35,10 @@
 class BaseConstVisitor;
 class BaseVisitor;
 
+// These Walkers provides a simple API to walk nodes children and their subclasses to visitors.
+// They have needless nullptr checks for a fully parsed AST.
+// This is because, these Walkers are expected to work on partial ASTs, e.g., in error cases.
+
 // Keep in sync with non-const version !
 struct ASTConstWalker {
 	ASTConstWalker() {}

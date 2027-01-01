@@ -113,15 +113,15 @@ public:
 	}
 
 	void report_unused_nodes() const {
-		if (unused_allocated_nodes.size() < 1) {
+		if (unused_allocated_nodes.size() == 0) {
 			return;
 		}
-		print_line(vformat("%d/%d were unused", unused_allocated_nodes.size(), list_nodes.size()));
-		for (const GDScriptAST::Node *unused : unused_allocated_nodes) {
+		print_line(vformat("%d/%d nodes were unused.", unused_allocated_nodes.size(), list_nodes.size()));
+		for (uint i = 0; i < unused_allocated_nodes.size(); i++) {
 			// Prints the node's subtree, to see if it has references to other nodes, for context.
+			print_line(vformat("[%d/%d].", i + 1, unused_allocated_nodes.size()));
 			TreeDumpVisitor printer;
-			printer.visit_tree(unused);
-			print_line("----");
+			printer.visit_tree(unused_allocated_nodes[i]);
 		}
 	}
 };

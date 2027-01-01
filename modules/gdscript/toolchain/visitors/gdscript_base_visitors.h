@@ -38,7 +38,6 @@
 class BaseConstVisitor {
 public:
 	// Keep in sync with non const !
-
 	// Node visits
 	virtual void visit_annotation(const GDScriptAST::AnnotationNode *p_annotation) {}
 	virtual void visit_array(const GDScriptAST::ArrayNode *p_array) {}
@@ -87,7 +86,7 @@ public:
 	virtual void visit_statement(const GDScriptAST::Node *p_statement) {}
 	virtual void visit_member(const GDScriptAST::ClassNode::Member *p_member) {}
 
-	// visitors entry point;
+	// visitors entry point.
 	virtual void visit_tree(const GDScriptAST::Node *p_node);
 
 	BaseConstVisitor() {}
@@ -99,6 +98,7 @@ public:
 class BaseVisitor {
 public:
 	// Keep in sync with const !
+	// Node visits
 	virtual void visit_annotation(GDScriptAST::AnnotationNode *p_annotation) {}
 	virtual void visit_array(GDScriptAST::ArrayNode *p_array) {}
 	virtual void visit_assert(GDScriptAST::AssertNode *p_assert) {}
@@ -142,9 +142,11 @@ public:
 	virtual void visit_variable(GDScriptAST::VariableNode *p_variable) {}
 	virtual void visit_while(GDScriptAST::WhileNode *p_while) {}
 
+	// Although not strickly a node, it's interesting to have an entry point on statements & members.
 	virtual void visit_statement(GDScriptAST::Node *p_statement) {}
 	virtual void visit_member(GDScriptAST::ClassNode::Member *p_member) {}
 
+	// visitors entry point.
 	virtual void visit_tree(GDScriptAST::Node *p_node);
 
 	BaseVisitor() {}

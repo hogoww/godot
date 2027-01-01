@@ -49,24 +49,36 @@ void ASTConstWalker::walk_array_children(const AST::ArrayNode *p_array) {
 }
 
 void ASTConstWalker::walk_assert_children(const AST::AssertNode *p_assert) {
-	p_assert->condition->accept_visitor(visitor);
+	if (p_assert->condition != nullptr) {
+		p_assert->condition->accept_visitor(visitor);
+	}
 	if (p_assert->message != nullptr) {
 		p_assert->message->accept_visitor(visitor);
 	}
 }
 
 void ASTConstWalker::walk_assignment_children(const AST::AssignmentNode *p_assignment) {
-	p_assignment->assignee->accept_visitor(visitor);
-	p_assignment->assigned_value->accept_visitor(visitor);
+	if (p_assignment->assignee != nullptr) {
+		p_assignment->assignee->accept_visitor(visitor);
+	}
+	if (p_assignment->assigned_value != nullptr) {
+		p_assignment->assigned_value->accept_visitor(visitor);
+	}
 }
 
 void ASTConstWalker::walk_await_children(const AST::AwaitNode *p_await) {
-	p_await->to_await->accept_visitor(visitor);
+	if (p_await->to_await != nullptr) {
+		p_await->to_await->accept_visitor(visitor);
+	}
 }
 
 void ASTConstWalker::walk_binary_op_children(const AST::BinaryOpNode *p_binary_op) {
-	p_binary_op->left_operand->accept_visitor(visitor);
-	p_binary_op->right_operand->accept_visitor(visitor);
+	if (p_binary_op->left_operand != nullptr) {
+		p_binary_op->left_operand->accept_visitor(visitor);
+	}
+	if (p_binary_op->right_operand != nullptr) {
+		p_binary_op->right_operand->accept_visitor(visitor);
+	}
 }
 
 void ASTConstWalker::walk_call_children(const AST::CallNode *p_call) {
@@ -79,11 +91,15 @@ void ASTConstWalker::walk_call_children(const AST::CallNode *p_call) {
 }
 
 void ASTConstWalker::walk_cast_children(const AST::CastNode *p_cast) {
-	p_cast->operand->accept_visitor(visitor);
-	p_cast->cast_type->accept_visitor(visitor);
+	if (p_cast->operand != nullptr) {
+		p_cast->operand->accept_visitor(visitor);
+	}
+	if (p_cast->cast_type != nullptr) {
+		p_cast->cast_type->accept_visitor(visitor);
+	}
 }
 
-void ASTConstWalker::walk_statement(const GDScriptAST::Node *p_statement) {
+void ASTConstWalker::walk_statement(const AST::Node *p_statement) {
 	p_statement->accept_visitor(visitor);
 }
 
@@ -130,8 +146,12 @@ void ASTConstWalker::walk_class_children(const AST::ClassNode *p_class) {
 
 void ASTConstWalker::walk_dictionary_children(const AST::DictionaryNode *p_dictionary) {
 	for (const AST::DictionaryNode::Pair &element : p_dictionary->elements) {
-		element.key->accept_visitor(visitor);
-		element.value->accept_visitor(visitor);
+		if (element.key != nullptr) {
+			element.key->accept_visitor(visitor);
+		}
+		if (element.value != nullptr) {
+			element.value->accept_visitor(visitor);
+		}
 	}
 }
 
@@ -148,12 +168,18 @@ void ASTConstWalker::walk_enum_children(const AST::EnumNode *p_enum) {
 }
 
 void ASTConstWalker::walk_for_children(const AST::ForNode *p_for) {
-	p_for->variable->accept_visitor(visitor);
+	if (p_for->variable != nullptr) {
+		p_for->variable->accept_visitor(visitor);
+	}
 	if (p_for->datatype_specifier) {
 		p_for->datatype_specifier->accept_visitor(visitor);
 	}
-	p_for->list->accept_visitor(visitor);
-	p_for->loop->accept_visitor(visitor);
+	if (p_for->list != nullptr) {
+		p_for->list->accept_visitor(visitor);
+	}
+	if (p_for->loop != nullptr) {
+		p_for->loop->accept_visitor(visitor);
+	}
 }
 
 void ASTConstWalker::walk_function_children(const AST::FunctionNode *p_function) {
@@ -172,23 +198,33 @@ void ASTConstWalker::walk_function_children(const AST::FunctionNode *p_function)
 	if (p_function->return_type) {
 		p_function->return_type->accept_visitor(visitor);
 	}
-	p_function->body->accept_visitor(visitor);
+	if (p_function->body != nullptr) {
+		p_function->body->accept_visitor(visitor);
+	}
 }
 
 void ASTConstWalker::walk_if_children(const AST::IfNode *p_if) {
-	p_if->condition->accept_visitor(visitor);
-	p_if->true_block->accept_visitor(visitor);
+	if (p_if->condition != nullptr) {
+		p_if->condition->accept_visitor(visitor);
+	}
+	if (p_if->true_block != nullptr) {
+		p_if->true_block->accept_visitor(visitor);
+	}
 	if (p_if->false_block != nullptr) {
 		p_if->false_block->accept_visitor(visitor);
 	}
 }
 
 void ASTConstWalker::walk_lambda_children(const AST::LambdaNode *p_lambda) {
-	p_lambda->function->accept_visitor(visitor);
+	if (p_lambda->function != nullptr) {
+		p_lambda->function->accept_visitor(visitor);
+	}
 }
 
 void ASTConstWalker::walk_match_children(const AST::MatchNode *p_match) {
-	p_match->test->accept_visitor(visitor);
+	if (p_match->test != nullptr) {
+		p_match->test->accept_visitor(visitor);
+	}
 	for (const AST::MatchBranchNode *branch : p_match->branches) {
 		branch->accept_visitor(visitor);
 	}
@@ -198,7 +234,9 @@ void ASTConstWalker::walk_match_branch_children(const AST::MatchBranchNode *p_ma
 	for (uint32_t i = 0; i < p_match_branch->patterns.size(); i++) {
 		p_match_branch->patterns[i]->accept_visitor(visitor);
 	}
-	p_match_branch->block->accept_visitor(visitor);
+	if (p_match_branch->block != nullptr) {
+		p_match_branch->block->accept_visitor(visitor);
+	}
 	if (p_match_branch->guard_body != nullptr) {
 		p_match_branch->guard_body->accept_visitor(visitor);
 	}
@@ -238,7 +276,9 @@ void ASTConstWalker::walk_pattern_children(const AST::PatternNode *p_pattern) {
 }
 
 void ASTConstWalker::walk_preload_children(const AST::PreloadNode *p_preload) {
-	p_preload->path->accept_visitor(visitor);
+	if (p_preload->path != nullptr) {
+		p_preload->path->accept_visitor(visitor);
+	}
 }
 
 void ASTConstWalker::walk_return_children(const AST::ReturnNode *p_return) {
@@ -248,14 +288,18 @@ void ASTConstWalker::walk_return_children(const AST::ReturnNode *p_return) {
 }
 
 void ASTConstWalker::walk_signal_children(const AST::SignalNode *p_signal) {
-	p_signal->identifier->accept_visitor(visitor);
+	if (p_signal->identifier != nullptr) {
+		p_signal->identifier->accept_visitor(visitor);
+	}
 	for (const AST::ParameterNode *param : p_signal->parameters) {
 		param->accept_visitor(visitor);
 	}
 }
 
 void ASTConstWalker::walk_subscript_children(const AST::SubscriptNode *p_subscript) {
-	p_subscript->base->accept_visitor(visitor);
+	if (p_subscript->base != nullptr) {
+		p_subscript->base->accept_visitor(visitor);
+	}
 	if (p_subscript->is_attribute) {
 		p_subscript->attribute->accept_visitor(visitor);
 	} else {
@@ -272,9 +316,15 @@ void ASTConstWalker::walk_suite_children(const AST::SuiteNode *p_suite) {
 }
 
 void ASTConstWalker::walk_ternary_op_children(const AST::TernaryOpNode *p_ternary_op) {
-	p_ternary_op->true_expr->accept_visitor(visitor);
-	p_ternary_op->condition->accept_visitor(visitor);
-	p_ternary_op->false_expr->accept_visitor(visitor);
+	if (p_ternary_op->true_expr != nullptr) {
+		p_ternary_op->true_expr->accept_visitor(visitor);
+	}
+	if (p_ternary_op->condition != nullptr) {
+		p_ternary_op->condition->accept_visitor(visitor);
+	}
+	if (p_ternary_op->false_expr != nullptr) {
+		p_ternary_op->false_expr->accept_visitor(visitor);
+	}
 }
 
 void ASTConstWalker::walk_type_children(const AST::TypeNode *p_type) {
@@ -287,12 +337,18 @@ void ASTConstWalker::walk_type_children(const AST::TypeNode *p_type) {
 }
 
 void ASTConstWalker::walk_type_test_children(const AST::TypeTestNode *p_type_test) {
-	p_type_test->operand->accept_visitor(visitor);
-	p_type_test->test_type->accept_visitor(visitor);
+	if (p_type_test->operand != nullptr) {
+		p_type_test->operand->accept_visitor(visitor);
+	}
+	if (p_type_test->test_type != nullptr) {
+		p_type_test->test_type->accept_visitor(visitor);
+	}
 }
 
 void ASTConstWalker::walk_unary_op_children(const AST::UnaryOpNode *p_unary_op) {
-	p_unary_op->operand->accept_visitor(visitor);
+	if (p_unary_op->operand != nullptr) {
+		p_unary_op->operand->accept_visitor(visitor);
+	}
 }
 
 void ASTConstWalker::walk_variable_children(const AST::VariableNode *p_variable) {
@@ -317,14 +373,20 @@ void ASTConstWalker::walk_variable_children(const AST::VariableNode *p_variable)
 }
 
 void ASTConstWalker::walk_while_children(const AST::WhileNode *p_while) {
-	p_while->condition->accept_visitor(visitor);
-	p_while->loop->accept_visitor(visitor);
+	if (p_while->condition != nullptr) {
+		p_while->condition->accept_visitor(visitor);
+	}
+	if (p_while->loop != nullptr) {
+		p_while->loop->accept_visitor(visitor);
+	}
 }
 // [End] Children walking.
 
 // Superclasses with children.
 void ASTConstWalker::walk_assignable_children(const AST::AssignableNode *p_assignable) {
-	p_assignable->identifier->accept_visitor(visitor);
+	if (p_assignable->identifier != nullptr) {
+		p_assignable->identifier->accept_visitor(visitor);
+	}
 	if (p_assignable->datatype_specifier != nullptr) {
 		p_assignable->datatype_specifier->accept_visitor(visitor);
 	}
@@ -492,24 +554,36 @@ void ASTWalker::walk_array_children(AST::ArrayNode *p_array) {
 }
 
 void ASTWalker::walk_assert_children(AST::AssertNode *p_assert) {
-	p_assert->condition->accept_visitor(visitor);
+	if (p_assert->condition != nullptr) {
+		p_assert->condition->accept_visitor(visitor);
+	}
 	if (p_assert->message != nullptr) {
 		p_assert->message->accept_visitor(visitor);
 	}
 }
 
 void ASTWalker::walk_assignment_children(AST::AssignmentNode *p_assignment) {
-	p_assignment->assignee->accept_visitor(visitor);
-	p_assignment->assigned_value->accept_visitor(visitor);
+	if (p_assignment->assignee != nullptr) {
+		p_assignment->assignee->accept_visitor(visitor);
+	}
+	if (p_assignment->assigned_value != nullptr) {
+		p_assignment->assigned_value->accept_visitor(visitor);
+	}
 }
 
 void ASTWalker::walk_await_children(AST::AwaitNode *p_await) {
-	p_await->to_await->accept_visitor(visitor);
+	if (p_await->to_await != nullptr) {
+		p_await->to_await->accept_visitor(visitor);
+	}
 }
 
 void ASTWalker::walk_binary_op_children(AST::BinaryOpNode *p_binary_op) {
-	p_binary_op->left_operand->accept_visitor(visitor);
-	p_binary_op->right_operand->accept_visitor(visitor);
+	if (p_binary_op->left_operand != nullptr) {
+		p_binary_op->left_operand->accept_visitor(visitor);
+	}
+	if (p_binary_op->right_operand != nullptr) {
+		p_binary_op->right_operand->accept_visitor(visitor);
+	}
 }
 
 void ASTWalker::walk_call_children(AST::CallNode *p_call) {
@@ -522,11 +596,15 @@ void ASTWalker::walk_call_children(AST::CallNode *p_call) {
 }
 
 void ASTWalker::walk_cast_children(AST::CastNode *p_cast) {
-	p_cast->operand->accept_visitor(visitor);
-	p_cast->cast_type->accept_visitor(visitor);
+	if (p_cast->operand != nullptr) {
+		p_cast->operand->accept_visitor(visitor);
+	}
+	if (p_cast->cast_type != nullptr) {
+		p_cast->cast_type->accept_visitor(visitor);
+	}
 }
 
-void ASTWalker::walk_statement(GDScriptAST::Node *p_statement) {
+void ASTWalker::walk_statement(AST::Node *p_statement) {
 	p_statement->accept_visitor(visitor);
 }
 
@@ -573,8 +651,12 @@ void ASTWalker::walk_class_children(AST::ClassNode *p_class) {
 
 void ASTWalker::walk_dictionary_children(AST::DictionaryNode *p_dictionary) {
 	for (AST::DictionaryNode::Pair &element : p_dictionary->elements) {
-		element.key->accept_visitor(visitor);
-		element.value->accept_visitor(visitor);
+		if (element.key != nullptr) {
+			element.key->accept_visitor(visitor);
+		}
+		if (element.value != nullptr) {
+			element.value->accept_visitor(visitor);
+		}
 	}
 }
 
@@ -591,12 +673,18 @@ void ASTWalker::walk_enum_children(AST::EnumNode *p_enum) {
 }
 
 void ASTWalker::walk_for_children(AST::ForNode *p_for) {
-	p_for->variable->accept_visitor(visitor);
+	if (p_for->variable != nullptr) {
+		p_for->variable->accept_visitor(visitor);
+	}
 	if (p_for->datatype_specifier) {
 		p_for->datatype_specifier->accept_visitor(visitor);
 	}
-	p_for->list->accept_visitor(visitor);
-	p_for->loop->accept_visitor(visitor);
+	if (p_for->list != nullptr) {
+		p_for->list->accept_visitor(visitor);
+	}
+	if (p_for->loop != nullptr) {
+		p_for->loop->accept_visitor(visitor);
+	}
 }
 
 void ASTWalker::walk_function_children(AST::FunctionNode *p_function) {
@@ -615,23 +703,33 @@ void ASTWalker::walk_function_children(AST::FunctionNode *p_function) {
 	if (p_function->return_type) {
 		p_function->return_type->accept_visitor(visitor);
 	}
-	p_function->body->accept_visitor(visitor);
+	if (p_function->body != nullptr) {
+		p_function->body->accept_visitor(visitor);
+	}
 }
 
 void ASTWalker::walk_if_children(AST::IfNode *p_if) {
-	p_if->condition->accept_visitor(visitor);
-	p_if->true_block->accept_visitor(visitor);
+	if (p_if->condition != nullptr) {
+		p_if->condition->accept_visitor(visitor);
+	}
+	if (p_if->true_block != nullptr) {
+		p_if->true_block->accept_visitor(visitor);
+	}
 	if (p_if->false_block != nullptr) {
 		p_if->false_block->accept_visitor(visitor);
 	}
 }
 
 void ASTWalker::walk_lambda_children(AST::LambdaNode *p_lambda) {
-	p_lambda->function->accept_visitor(visitor);
+	if (p_lambda->function != nullptr) {
+		p_lambda->function->accept_visitor(visitor);
+	}
 }
 
 void ASTWalker::walk_match_children(AST::MatchNode *p_match) {
-	p_match->test->accept_visitor(visitor);
+	if (p_match->test != nullptr) {
+		p_match->test->accept_visitor(visitor);
+	}
 	for (AST::MatchBranchNode *branch : p_match->branches) {
 		branch->accept_visitor(visitor);
 	}
@@ -641,7 +739,9 @@ void ASTWalker::walk_match_branch_children(AST::MatchBranchNode *p_match_branch)
 	for (uint32_t i = 0; i < p_match_branch->patterns.size(); i++) {
 		p_match_branch->patterns[i]->accept_visitor(visitor);
 	}
-	p_match_branch->block->accept_visitor(visitor);
+	if (p_match_branch->block != nullptr) {
+		p_match_branch->block->accept_visitor(visitor);
+	}
 	if (p_match_branch->guard_body != nullptr) {
 		p_match_branch->guard_body->accept_visitor(visitor);
 	}
@@ -681,7 +781,9 @@ void ASTWalker::walk_pattern_children(AST::PatternNode *p_pattern) {
 }
 
 void ASTWalker::walk_preload_children(AST::PreloadNode *p_preload) {
-	p_preload->path->accept_visitor(visitor);
+	if (p_preload->path != nullptr) {
+		p_preload->path->accept_visitor(visitor);
+	}
 }
 
 void ASTWalker::walk_return_children(AST::ReturnNode *p_return) {
@@ -691,14 +793,18 @@ void ASTWalker::walk_return_children(AST::ReturnNode *p_return) {
 }
 
 void ASTWalker::walk_signal_children(AST::SignalNode *p_signal) {
-	p_signal->identifier->accept_visitor(visitor);
+	if (p_signal->identifier != nullptr) {
+		p_signal->identifier->accept_visitor(visitor);
+	}
 	for (AST::ParameterNode *param : p_signal->parameters) {
 		param->accept_visitor(visitor);
 	}
 }
 
 void ASTWalker::walk_subscript_children(AST::SubscriptNode *p_subscript) {
-	p_subscript->base->accept_visitor(visitor);
+	if (p_subscript->base != nullptr) {
+		p_subscript->base->accept_visitor(visitor);
+	}
 	if (p_subscript->is_attribute) {
 		p_subscript->attribute->accept_visitor(visitor);
 	} else {
@@ -715,9 +821,15 @@ void ASTWalker::walk_suite_children(AST::SuiteNode *p_suite) {
 }
 
 void ASTWalker::walk_ternary_op_children(AST::TernaryOpNode *p_ternary_op) {
-	p_ternary_op->true_expr->accept_visitor(visitor);
-	p_ternary_op->condition->accept_visitor(visitor);
-	p_ternary_op->false_expr->accept_visitor(visitor);
+	if (p_ternary_op->true_expr != nullptr) {
+		p_ternary_op->true_expr->accept_visitor(visitor);
+	}
+	if (p_ternary_op->condition != nullptr) {
+		p_ternary_op->condition->accept_visitor(visitor);
+	}
+	if (p_ternary_op->false_expr != nullptr) {
+		p_ternary_op->false_expr->accept_visitor(visitor);
+	}
 }
 
 void ASTWalker::walk_type_children(AST::TypeNode *p_type) {
@@ -730,12 +842,18 @@ void ASTWalker::walk_type_children(AST::TypeNode *p_type) {
 }
 
 void ASTWalker::walk_type_test_children(AST::TypeTestNode *p_type_test) {
-	p_type_test->operand->accept_visitor(visitor);
-	p_type_test->test_type->accept_visitor(visitor);
+	if (p_type_test->operand != nullptr) {
+		p_type_test->operand->accept_visitor(visitor);
+	}
+	if (p_type_test->test_type != nullptr) {
+		p_type_test->test_type->accept_visitor(visitor);
+	}
 }
 
 void ASTWalker::walk_unary_op_children(AST::UnaryOpNode *p_unary_op) {
-	p_unary_op->operand->accept_visitor(visitor);
+	if (p_unary_op->operand != nullptr) {
+		p_unary_op->operand->accept_visitor(visitor);
+	}
 }
 
 void ASTWalker::walk_variable_children(AST::VariableNode *p_variable) {
@@ -760,8 +878,12 @@ void ASTWalker::walk_variable_children(AST::VariableNode *p_variable) {
 }
 
 void ASTWalker::walk_while_children(AST::WhileNode *p_while) {
-	p_while->condition->accept_visitor(visitor);
-	p_while->loop->accept_visitor(visitor);
+	if (p_while->condition != nullptr) {
+		p_while->condition->accept_visitor(visitor);
+	}
+	if (p_while->loop != nullptr) {
+		p_while->loop->accept_visitor(visitor);
+	}
 }
 // [End] Children walking.
 
